@@ -32,6 +32,13 @@ def verify_payload(payload):
 def tar_bytes(files):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode='w:gz', format=tarfile.PAX_FORMAT) as tar:
+        directories=set()
+        for name, _, _ in files:
+            for parent in pathlib.PurePosixPath(name).parents:
+                if str(parent) != '.': directories.add(str(parent))
+        for name in sorted(directories, key=lambda x:(x.count('/'),x)):
+            info=tarfile.TarInfo(name+'/');info.type=tarfile.DIRTYPE;info.mode=0o755;info.mtime=0
+            info.uid=info.gid=0;info.uname=info.gname='root';tar.addfile(info)
         for name, content, mode in sorted(files):
             info = tarfile.TarInfo(name)
             info.size = len(content); info.mode = mode; info.mtime = 0

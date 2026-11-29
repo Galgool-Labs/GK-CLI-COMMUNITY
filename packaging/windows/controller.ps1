@@ -19,7 +19,7 @@ try{
  if($Action -eq 'Uninstall'){
   if(!$prior){throw 'Owned installation receipt missing; nothing removed'}
   $manifest=Get-Content -LiteralPath (Join-Path $prior.bin "$CommandName.install.json") -Raw|ConvertFrom-Json
-  if($manifest.repository -cne $prior.repository){throw 'Launcher has moved to another release; uninstall refused. Use the current installer.'}
+  if($manifest.edition -cne 'Community' -or $manifest.manager -cne $Manager -or (Split-Path $manifest.repository) -cne (Split-Path $prior.repository)){throw 'Launcher ownership changed; use its current installer.'}
   & (Join-Path $manifest.repository 'uninstall.ps1') -BinDirectory $prior.bin -CommandName $CommandName -InstallationManager $Manager
   exit 0
  }
