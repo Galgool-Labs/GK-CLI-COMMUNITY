@@ -43,6 +43,12 @@ try{
  Check 'post-install failure restores previous source' ($LASTEXITCODE -eq 1 -and (Get-Content "$bin/gkc.install.json" -Raw|ConvertFrom-Json).repository -ceq $before.repository)
  $history=Get-Content "$env:GKC_STATE_HOME/updates/history.jsonl"|ForEach-Object{$_|ConvertFrom-Json}
  Check 'history records verified success and restored failure' (@($history|Where-Object status -eq 'OK').Count -ge 2 -and @($history|Where-Object status -eq 'FAIL_RESTORED').Count -eq 1)
+ if($IsWindows){
+  $worker=Join-Path (Split-Path $PSScriptRoot) 'packaging/windows/controller.ps1'
+  $freshBin=Join-Path $fixture 'fresh-bin';$controller=Join-Path $fixture 'fresh-controller'
+  & ([Environment]::ProcessPath) -NoProfile -File $worker -Action Install -ControllerRoot $controller -Package (Join-Path $fixture 'b') -CommandName gkc -Manager standalone -BinDirectory $freshBin -PathMode None
+  Check 'fresh wrapper failure removes its new launcher' ($LASTEXITCODE -ne 0 -and !(Test-Path "$freshBin/gkc.install.json"))
+ }
  Write-Host "PASS self-update package checks: $checks"
 }finally{
  $env:PATH=$pathBefore;$env:GKC_STATE_HOME=$stateBefore

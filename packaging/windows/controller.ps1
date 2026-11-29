@@ -43,6 +43,11 @@ try{
   @{owner='GK-CLI-Community/NSIS-v1';commandName=$CommandName;manager=$Manager;bin=$BinDirectory;repository=$after.repository;version=$after.version}|ConvertTo-Json|Set-Content -LiteralPath $recordPath -Encoding utf8
  }catch{
   if($before){& "$($before.repository)/install.ps1" -BinDirectory $BinDirectory -CommandName $CommandName -PathMode None -InstallationManager $(if($before.manager){$before.manager}else{'standalone'})}
+  elseif(Test-Path -LiteralPath $binManifest){
+   $failed=Get-Content -LiteralPath $binManifest -Raw|ConvertFrom-Json
+   if($failed.edition -cne 'Community' -or $failed.commandName -cne $CommandName -or $failed.manager -cne $Manager -or (Split-Path $failed.repository) -cne $releases){throw 'Failed installation ownership changed; automatic removal refused'}
+   & "$($failed.repository)/uninstall.ps1" -BinDirectory $BinDirectory -CommandName $CommandName -InstallationManager $Manager
+  }
   [Environment]::SetEnvironmentVariable('Path',$oldPath,'User')
   throw
  }
