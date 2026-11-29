@@ -51,7 +51,8 @@ FunctionEnd
 Section
  ${If} $PathMode == "User"
   ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GalgoolLabs.GKCLICommunity" "InstallLocation"
-  ${If} $0 != ""
+  ReadRegStr $1 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GalgoolLabs.GKCLICommunity" "DisplayName"
+  ${If} $1 != ""
   ${AndIf} $0 != $INSTDIR
    SetErrorLevel 1
    Abort "An existing installer owns another directory. Update it in place."

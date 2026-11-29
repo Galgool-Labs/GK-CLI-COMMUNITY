@@ -35,11 +35,17 @@ jobs:
         run: |
           set -euo pipefail
           dpkg-deb --info "$RUNNER_TEMP"/distribution/*.deb
+          python3 tests/deb-fixture.py "$RUNNER_TEMP"/distribution/*.deb "$RUNNER_TEMP/previous-fixture.deb"
+          sudo dpkg -i "$RUNNER_TEMP/previous-fixture.deb"
+          gkc version | grep -F '0.4.0-beta.6'
           sudo dpkg -i "$RUNNER_TEMP"/distribution/*.deb
-          gkc version
+          gkc version | grep -F '0.4.0-beta.7'
           gkc help 'update self'
           gkc update self install --package absent.zip --sha256 0000000000000000000000000000000000000000000000000000000000000000 --apply > "$RUNNER_TEMP/ownership.txt" 2>&1 && exit 1 || test "$?" -eq 2
           grep -F 'Owned by apt' "$RUNNER_TEMP/ownership.txt"
+          sudo dpkg -i "$RUNNER_TEMP"/distribution/*.deb
+          sudo dpkg -i "$RUNNER_TEMP/previous-fixture.deb"
+          gkc version | grep -F '0.4.0-beta.6'
           sudo dpkg -i "$RUNNER_TEMP"/distribution/*.deb
           sudo dpkg -r gk-cli-community
           test ! -e /usr/bin/gkc
@@ -48,6 +54,8 @@ jobs:
         run: |
           ./tests/distribution.smoke.ps1
           ./tests/standalone-linux.smoke.ps1 -Package "$env:RUNNER_TEMP/standalone/package"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          sh "$env:RUNNER_TEMP/standalone/package/install.sh" -Preview
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

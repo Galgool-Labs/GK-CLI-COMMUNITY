@@ -5,13 +5,16 @@ param([ValidateSet('Install','Uninstall')][string]$Action,
  [ValidateSet('gk','gkc')][string]$CommandName,
  [ValidateSet('standalone','winget')][string]$Manager,
  [string]$BinDirectory,[ValidateSet('User','None')][string]$PathMode)
-$ErrorActionPreference='Stop'
+$ErrorActionPreference='Stop';$lock=$null
 function Assert-Path([string]$Path){
  $p=[IO.Path]::GetFullPath($Path)
  while($p){if((Test-Path -LiteralPath $p) -and (Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Linked installation paths refused'};$p=Split-Path $p}
 }
 try{
  Assert-Path $ControllerRoot;Assert-Path $BinDirectory
+ [void][IO.Directory]::CreateDirectory($BinDirectory)
+ $lockPath=Join-Path $BinDirectory ('.'+$CommandName+'-distribution.lock');Assert-Path $lockPath
+ $lock=[IO.File]::Open($lockPath,'OpenOrCreate','ReadWrite','None')
  $recordPath=Join-Path $ControllerRoot 'controller.json'
  $prior=if(Test-Path -LiteralPath $recordPath){Get-Content -LiteralPath $recordPath -Raw|ConvertFrom-Json}else{$null}
  if($prior -and ($prior.owner -cne 'GK-CLI-Community/NSIS-v1' -or $prior.commandName -cne $CommandName -or $prior.manager -cne $Manager -or $prior.bin -cne $BinDirectory)){throw 'Existing installer controller has different ownership; use its existing installer'}
@@ -42,4 +45,4 @@ try{
   [Environment]::SetEnvironmentVariable('Path',$oldPath,'User')
   throw
  }
-}catch{Write-Error $_;exit 1}
+}catch{Write-Error $_;exit 1}finally{if($lock){$lock.Dispose()}}
