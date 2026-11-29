@@ -1,0 +1,5 @@
+.acceptance/
+*.log
+fixture-bin/
+artifacts/
+SHA256SUMS.json

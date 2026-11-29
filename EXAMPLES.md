@@ -1,0 +1,67 @@
+# Examples
+
+Examples are generated from the command registry. Read risk and side effects in COMMANDS.md before mutation commands.
+
+- `gk doctor`
+- `gk version`
+- `gk disk`
+- `gk memory`
+- `gk processes`
+- `gk setup machine`
+- `gk update`
+- `gk update apply`
+- `gk update tools`
+- `gk update tools --scan --apply`
+- `gk tempfiles`
+- `gk tempfiles clean --dry-run`
+- `gk terminal`
+- `gk terminal open`
+- `gk terminal workspace demo`
+- `gk terminal open --codex`
+- `gk terminal open --claude`
+- `gk terminal list`
+- `gk terminal setup --dry-run`
+- `gk terminal backup`
+- `gk terminal restore --dry-run`
+- `gk github repos`
+- `gk github pr`
+- `gk github ci`
+- `gk github audit`
+- `gk github doctor`
+- `gk usage sessions`
+- `gk usage doctor`
+- `gk ai benchmark --dry-run`
+- `gk ollama status`
+- `gk codex doctor`
+- `gk backup -DryRun`
+- `gk language he`
+- `gk docs`
+- `gk help`
+- `gk examples`
+- `gk tutorial`
+- `gk features`
+- `gk whatsnew`
+- `gk menu`
+- `gk tools list`
+- `gk tools search search`
+- `gk tools details ripgrep`
+- `gk tools toolkit cli-beginner --missing`
+- `gk tools toolkits`
+- `gk tools favorite ripgrep`
+- `gk tools favorites`
+- `gk tools find backup`
+- `gk tools category security`
+- `gk tools docs ripgrep`
+- `gk tools details fzf`
+- `gk tools doctor terminal`
+- `gk tools install --select terminal`
+- `gk tools update`
+- `gk discover search git`
+- `gk trust trivy --version 0.69.4`
+- `gk reports capture --modules system --save`
+- `gk reports save`
+- `gk reports history`
+- `gk reports history`
+- `gk reports history`
+- `gk github portfolio --limit 5`
+- `gk github branches --limit 5`

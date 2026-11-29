@@ -1,0 +1,38 @@
+name: Community Windows candidate
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Existing public regression suites
+        shell: pwsh
+        run: |
+          foreach ($test in @('product','installation','workspace','updates-center','mlp','tool-install','github-mlp')) {
+            & "./tests/$test.smoke.ps1"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Build and verify offline release candidate
+        shell: pwsh
+        run: |
+          ./tools/build-community-release.ps1 -Destination "$env:RUNNER_TEMP/community-build"
+          ./tests/standalone.smoke.ps1 -Package "$env:RUNNER_TEMP/community-build/package"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: community-candidate
+          path: |
+            ${{ runner.temp }}/community-build/GK-CLI-Community-Standalone-*.zip
+            ${{ runner.temp }}/community-build/SHA256SUMS
+            ${{ runner.temp }}/community-build/RELEASE-NOTES.md
+            ${{ runner.temp }}/community-build/INSTALLATION.md
+            ${{ runner.temp }}/community-build/release-receipt.json
+          if-no-files-found: error
+          retention-days: 14

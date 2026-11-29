@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run with sh /path/to/GK-CLI/gk; no executable bit required.
+gk_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+exec pwsh -NoLogo -NoProfile -File "$gk_root/gk.ps1" "$@"

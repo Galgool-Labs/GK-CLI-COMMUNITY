@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470">
+<rect width="760" height="470" rx="12" fill="#101827"/>
+<g fill="#e5e7eb" font-family="monospace" font-size="18">
+<text x="28" y="38">GK-CLI — Universal Developer Toolbox</text>
+<text x="28" y="80">1. Discover CLI Tools</text>
+<text x="28" y="112">2. System &amp; Diagnostics</text>
+<text x="28" y="144">3. Updates &amp; Maintenance</text>
+<text x="28" y="176">4. Terminal &amp; Workspaces</text>
+<text x="28" y="208">5. Git &amp; GitHub</text>
+<text x="28" y="240">6. AI Tools &amp; Usage</text>
+<text x="28" y="272">7. Reports &amp; Snapshots</text>
+<text x="28" y="304">8. Backup &amp; Recovery</text>
+<text x="28" y="336">9. Trust &amp; Security</text>
+<text x="28" y="368">10. Help &amp; Preferences</text>
+<text x="28" y="400">0. Exit | /. Search | f. Favorites | s. Save Report</text>
+<text x="28" y="446" fill="#9ca3af" font-size="13">Synthetic illustration — not visual acceptance evidence.</text>
+</g></svg>

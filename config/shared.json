@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "modules": { "terminal": true },
+  "terminal": { "title": "GK", "color": "#357EC7" },
+  "projects": {},
+  "workspaces": {}
+}

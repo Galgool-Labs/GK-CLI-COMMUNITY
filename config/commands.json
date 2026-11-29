@@ -1,0 +1,927 @@
+[
+  {
+    "command": "doctor",
+    "group": 2,
+    "purpose": "Check local health",
+    "he": "בדיקת תקינות מקומית",
+    "syntax": "doctor",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "doctor",
+    "menu": "doctor",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "version",
+    "group": 2,
+    "purpose": "Show installed version",
+    "he": "גרסה מותקנת",
+    "syntax": "version",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "version",
+    "menu": "version",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "disk",
+    "group": 2,
+    "purpose": "Check free disk space",
+    "he": "שטח פנוי בדיסק",
+    "syntax": "disk",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "disk",
+    "menu": "disk",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "memory",
+    "group": 2,
+    "purpose": "Inspect physical memory",
+    "he": "זיכרון המחשב",
+    "syntax": "memory [--details]",
+    "risk": "READ",
+    "platform": "Windows",
+    "effects": "Read-only; no retained report",
+    "example": "memory",
+    "menu": "memory",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "processes",
+    "group": 2,
+    "purpose": "Show process resource use",
+    "he": "תהליכים ומשאבים",
+    "syntax": "processes",
+    "risk": "READ",
+    "platform": "Windows",
+    "effects": "Read-only; no retained report",
+    "example": "processes",
+    "menu": "processes",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "setup machine",
+    "group": 2,
+    "purpose": "Read-only machine preflight",
+    "he": "",
+    "syntax": "setup machine",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "setup machine",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "update",
+    "group": 3,
+    "purpose": "Show release-source readiness",
+    "he": "בדיקת גרסת התוכנה",
+    "syntax": "update [check]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Displays approved package release URL; no network request",
+    "example": "update",
+    "menu": "update",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "update apply",
+    "group": 3,
+    "purpose": "Explain pinned installation",
+    "he": "",
+    "syntax": "update apply",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Package installation required; returns attention without mutation",
+    "example": "update apply",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "update tools",
+    "group": 3,
+    "purpose": "Inspect developer tools",
+    "he": "כלי פיתוח ועדכונים",
+    "syntax": "update tools [--scan] [--json] [--select ID,ID --apply]",
+    "risk": "READ,NETWORK,WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Default inventory; --scan contacts package sources; --apply previews selected pinned same-major updates and requires interactive UPDATE confirmation. Active tools deferred.",
+    "example": "update tools",
+    "menu": [
+      "update",
+      "tools"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "update tools --scan --apply",
+    "group": 3,
+    "purpose": "Select and preview tool updates",
+    "he": "בחירת עדכוני כלים",
+    "syntax": "update tools --scan --apply",
+    "risk": "NETWORK,WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Interactive selection and one confirmation; nothing automatic",
+    "example": "update tools --scan --apply",
+    "menu": [
+      "update",
+      "tools",
+      "--scan",
+      "--apply"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tempfiles",
+    "group": 3,
+    "purpose": "Inspect temporary files",
+    "he": "בדיקת קבצים זמניים",
+    "syntax": "tempfiles [--details]",
+    "risk": "READ",
+    "platform": "Windows",
+    "effects": "Read-only; no retained report",
+    "example": "tempfiles",
+    "menu": "tempfiles",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tempfiles clean",
+    "group": 3,
+    "purpose": "Clean old temporary files",
+    "he": "",
+    "syntax": "tempfiles clean [--dry-run] [--older-than 7d] [--system]",
+    "risk": "DESTRUCTIVE",
+    "platform": "Windows",
+    "effects": "Deletes eligible files only after interactive DELETE confirmation; preview first",
+    "example": "tempfiles clean --dry-run",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal",
+    "group": 4,
+    "purpose": "Terminal adapter status",
+    "he": "מצב המסוף",
+    "syntax": "terminal [status|list|doctor]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "terminal",
+    "menu": [
+      "terminal",
+      "status"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal open",
+    "group": 4,
+    "purpose": "Open a shell or explicit agent",
+    "he": "פתיחת מעטפת חדשה",
+    "syntax": "terminal open [PROJECT] [--codex|--claude]",
+    "risk": "WRITE",
+    "platform": "Windows; Linux basic GNOME support [VERIFY]",
+    "effects": "Opens a new terminal; agents only when explicitly requested; working directory from current directory or local project profile",
+    "example": "terminal open",
+    "menu": [
+      "terminal",
+      "open"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal workspace",
+    "group": 4,
+    "purpose": "Open a configured workspace",
+    "he": "",
+    "syntax": "terminal workspace NAME",
+    "risk": "WRITE",
+    "platform": "Windows",
+    "effects": "New window with named profile tabs; configuration must define NAME",
+    "example": "terminal workspace demo",
+    "menu": [
+      "terminal",
+      "workspace"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal open --codex",
+    "group": 4,
+    "purpose": "Explicitly launch Codex in a terminal",
+    "he": "",
+    "syntax": "terminal open [PROJECT] --codex",
+    "risk": "WRITE",
+    "platform": "Windows/Linux [VERIFY]",
+    "effects": "Starts an installed AI agent using its existing permissions",
+    "example": "terminal open --codex",
+    "menu": [
+      "terminal",
+      "open",
+      "--codex"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal open --claude",
+    "group": 4,
+    "purpose": "Explicitly launch Claude in a terminal",
+    "he": "",
+    "syntax": "terminal open [PROJECT] --claude",
+    "risk": "WRITE",
+    "platform": "Windows/Linux [VERIFY]",
+    "effects": "Starts an installed AI agent using its existing permissions",
+    "example": "terminal open --claude",
+    "menu": [
+      "terminal",
+      "open",
+      "--claude"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal list",
+    "group": 4,
+    "purpose": "List configured project profiles",
+    "he": "רשימת פרופילים",
+    "syntax": "terminal list",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "terminal list",
+    "menu": [
+      "terminal",
+      "list"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal setup",
+    "group": 4,
+    "purpose": "Preview or apply owned terminal settings",
+    "he": "תצוגה מקדימה להגדרות מסוף",
+    "syntax": "terminal setup --dry-run|--apply",
+    "risk": "WRITE",
+    "platform": "Windows",
+    "effects": "Preserves unrelated JSONC settings; backs up before apply",
+    "example": "terminal setup --dry-run",
+    "menu": [
+      "terminal",
+      "setup",
+      "--dry-run"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal backup",
+    "group": 8,
+    "purpose": "Back up terminal settings",
+    "he": "גיבוי הגדרות מסוף",
+    "syntax": "terminal backup",
+    "risk": "WRITE",
+    "platform": "Windows",
+    "effects": "Creates a local settings backup, not AI session recovery",
+    "example": "terminal backup",
+    "menu": [
+      "terminal",
+      "backup"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "terminal restore",
+    "group": 8,
+    "purpose": "Preview or restore terminal settings",
+    "he": "תצוגה מקדימה לשחזור",
+    "syntax": "terminal restore --dry-run|--apply [BACKUP.json]",
+    "risk": "WRITE",
+    "platform": "Windows",
+    "effects": "Preview first; preserves a pre-restore backup",
+    "example": "terminal restore --dry-run",
+    "menu": [
+      "terminal",
+      "restore",
+      "--dry-run"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "github repos",
+    "group": 5,
+    "purpose": "Inspect GitHub repos",
+    "he": "",
+    "syntax": "github repos [--repo OWNER/REPO] [--json]",
+    "risk": "NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Read-only authenticated GitHub requests; reports may include private repository metadata; no retained report",
+    "example": "github repos",
+    "menu": [
+      "github",
+      "repos"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "github pr",
+    "group": 5,
+    "purpose": "Inspect GitHub pr",
+    "he": "",
+    "syntax": "github pr [--repo OWNER/REPO] [--json]",
+    "risk": "NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Read-only authenticated GitHub requests; reports may include private repository metadata; no retained report",
+    "example": "github pr",
+    "menu": [
+      "github",
+      "pr"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "github ci",
+    "group": 5,
+    "purpose": "Inspect GitHub ci",
+    "he": "",
+    "syntax": "github ci [--repo OWNER/REPO] [--json]",
+    "risk": "NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Read-only authenticated GitHub requests; reports may include private repository metadata; no retained report",
+    "example": "github ci",
+    "menu": [
+      "github",
+      "ci"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "github audit",
+    "group": 5,
+    "purpose": "Inspect GitHub audit",
+    "he": "",
+    "syntax": "github audit [--repo OWNER/REPO] [--json]",
+    "risk": "NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Read-only authenticated GitHub requests; reports may include private repository metadata; no retained report",
+    "example": "github audit",
+    "menu": [
+      "github",
+      "audit"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "github doctor",
+    "group": 5,
+    "purpose": "Inspect GitHub doctor",
+    "he": "",
+    "syntax": "github doctor [--repo OWNER/REPO] [--json]",
+    "risk": "NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Read-only authenticated GitHub requests; reports may include private repository metadata; no retained report",
+    "example": "github doctor",
+    "menu": [
+      "github",
+      "doctor"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "usage sessions",
+    "group": 6,
+    "purpose": "Read local numeric token usage",
+    "he": "שימוש בטוקנים לפי נתונים מקומיים",
+    "syntax": "usage sessions|today|week|month|models [--provider all|codex|claude] [--root PATH] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--json|--csv]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "All supported providers by default; computes deltas before date filtering; numeric projection only; caches sanitized report",
+    "example": "usage sessions",
+    "menu": [
+      "usage",
+      "sessions"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "usage doctor",
+    "group": 6,
+    "purpose": "Check usage source availability",
+    "he": "בדיקת מקור נתוני שימוש",
+    "syntax": "usage doctor [--provider all|codex|claude] [--root PATH]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Checks presence only; does not read session content",
+    "example": "usage doctor",
+    "menu": [
+      "usage",
+      "doctor"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "ai benchmark",
+    "group": 6,
+    "purpose": "Benchmark local Ollama",
+    "he": "תכנון בדיקת ביצועי AI מקומית",
+    "syntax": "ai benchmark [--dry-run] [--runs 1..5] [--model NAME]",
+    "risk": "NETWORK,WRITE",
+    "platform": "Windows/Linux [VERIFY]",
+    "effects": "Uses fixed synthetic prompts with local Ollama; writes benchmark report; no model downloads",
+    "example": "ai benchmark --dry-run",
+    "menu": [
+      "ai",
+      "benchmark",
+      "--dry-run"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "ollama status",
+    "group": 6,
+    "purpose": "Inspect optional Ollama",
+    "he": "",
+    "syntax": "ollama status",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Queries local Ollama server",
+    "example": "ollama status",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "codex",
+    "group": 6,
+    "purpose": "Explicitly launch Codex",
+    "he": "",
+    "syntax": "codex [doctor] [--inherit-env NAME,NAME] [--inherit-prefix PREFIX]",
+    "risk": "WRITE",
+    "platform": "Windows",
+    "effects": "Explicit agent launch; no permission bypass; forwarded environment may be sensitive",
+    "example": "codex doctor",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "backup",
+    "group": 8,
+    "purpose": "Verified backup or transfer",
+    "he": "גיבוי עם בדיקת תקינות",
+    "syntax": "backup [-Source PATH] [-DestinationRoot PATH] [-FolderName NAME] [-Mode Copy|Move] [-DryRun]",
+    "risk": "WRITE,DESTRUCTIVE",
+    "platform": "Windows/Linux [VERIFY]",
+    "effects": "Interactive SHA-256 copy by default; Move requires separate consent before deleting source files; destination may be network storage",
+    "example": "backup -DryRun",
+    "menu": "backup",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "language",
+    "group": 10,
+    "purpose": "Select interface language",
+    "he": "בחירת שפה",
+    "syntax": "language [en|he]",
+    "risk": "WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Writes only local language preference; GK_LANGUAGE overrides it",
+    "example": "language he",
+    "menu": "language",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "docs",
+    "group": 10,
+    "purpose": "Locate offline manual",
+    "he": "מדריך מקומי",
+    "syntax": "docs",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "docs",
+    "menu": "docs",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "help",
+    "group": 10,
+    "purpose": "Contextual command help",
+    "he": "עזרה",
+    "syntax": "help [COMMAND]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "help",
+    "menu": "help",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "examples",
+    "group": 10,
+    "purpose": "Show command examples",
+    "he": "דוגמאות",
+    "syntax": "examples",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "examples",
+    "menu": "examples",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tutorial",
+    "group": 10,
+    "purpose": "First-use walkthrough",
+    "he": "הדרכה למתחילים",
+    "syntax": "tutorial",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "tutorial",
+    "menu": "tutorial",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "features",
+    "group": 10,
+    "purpose": "Browse available capabilities",
+    "he": "",
+    "syntax": "features",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "features",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "whatsnew",
+    "group": 10,
+    "purpose": "Read release changes",
+    "he": "מה חדש",
+    "syntax": "whatsnew",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Read-only; no retained report",
+    "example": "whatsnew",
+    "menu": "whatsnew",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "menu",
+    "group": 10,
+    "purpose": "Numbered interactive navigation",
+    "he": "",
+    "syntax": "menu",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Interactive terminal only; redirected calls show help and never wait",
+    "example": "menu",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools list",
+    "group": 1,
+    "purpose": "Discover optional CLI tools",
+    "he": "",
+    "syntax": "tools list [--missing] [--json]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Reads curated metadata and PATH; no executable probing",
+    "example": "tools list",
+    "menu": [
+      "tools",
+      "list"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools search",
+    "group": 1,
+    "purpose": "Search by tool, capability or goal",
+    "he": "",
+    "syntax": "tools search QUERY [--json]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Local search only",
+    "example": "tools search search",
+    "menu": [
+      "tools",
+      "search"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools details",
+    "group": 1,
+    "purpose": "Learn tool purpose, examples and alternatives",
+    "he": "",
+    "syntax": "tools details ID",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Local metadata and presence",
+    "example": "tools details ripgrep",
+    "menu": [
+      "tools",
+      "details"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools toolkit",
+    "group": 1,
+    "purpose": "Browse a curated toolkit",
+    "he": "",
+    "syntax": "tools toolkit NAME [--missing]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Local toolkit and presence",
+    "example": "tools toolkit cli-beginner --missing",
+    "menu": [
+      "tools",
+      "toolkit"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools toolkits",
+    "group": 1,
+    "purpose": "List curated toolkits",
+    "he": "",
+    "syntax": "tools toolkits",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Local metadata",
+    "example": "tools toolkits",
+    "menu": [
+      "tools",
+      "toolkits"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools favorite",
+    "group": 1,
+    "purpose": "Save a local favorite",
+    "he": "",
+    "syntax": "tools favorite ID [--remove]",
+    "risk": "WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Writes edition-local favorites only",
+    "example": "tools favorite ripgrep",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools favorites",
+    "group": 1,
+    "purpose": "Browse favorites",
+    "he": "",
+    "syntax": "tools favorites",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Local preference read",
+    "example": "tools favorites",
+    "menu": [
+      "tools",
+      "favorites"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools find",
+    "group": 1,
+    "purpose": "Find a GK command by purpose",
+    "he": "",
+    "syntax": "tools find QUERY",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Searches the shared command registry",
+    "example": "tools find backup",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools category",
+    "group": 1,
+    "purpose": "Browse tools by category",
+    "he": "",
+    "syntax": "tools category CATEGORY [--json]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Local catalog search",
+    "example": "tools category security",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools docs",
+    "group": 1,
+    "purpose": "Read or open official documentation",
+    "he": "",
+    "syntax": "tools docs ID [--open]",
+    "risk": "READ,NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Prints verified HTTPS URL; browser opens only with --open",
+    "example": "tools docs ripgrep",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools launch",
+    "group": 1,
+    "purpose": "Launch an allowlisted installed native tool",
+    "he": "",
+    "syntax": "tools launch ID",
+    "risk": "WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Fixed adapters only; no arbitrary arguments or credential environment forwarding; tool may read its own configuration",
+    "example": "tools details fzf",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools doctor",
+    "group": 3,
+    "purpose": "Diagnose tool availability and method",
+    "he": "",
+    "syntax": "tools doctor ID",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Explicit probes of known optional tools; no installation",
+    "example": "tools doctor terminal",
+    "menu": [
+      "tools",
+      "doctor"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools install",
+    "group": 3,
+    "purpose": "Preview or explicitly install selected optional tools",
+    "he": "",
+    "syntax": "tools install --select ID[,ID] | --toolkit NAME [--apply]",
+    "risk": "NETWORK,WRITE",
+    "platform": "Windows",
+    "effects": "Only reviewed user-scope Windows Terminal MSIX; dependencies must exist; one interactive INSTALL consent; other tools instructions-only",
+    "example": "tools install --select terminal",
+    "menu": [
+      "tools",
+      "install"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "tools update",
+    "group": 3,
+    "purpose": "Use the existing selected Updates Center",
+    "he": "",
+    "syntax": "tools update [--scan] [--select ID[,ID] --apply] [--json]",
+    "risk": "NETWORK,WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Shared update implementation; confirmation and version verification",
+    "example": "tools update",
+    "menu": [
+      "tools",
+      "update"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "discover",
+    "group": 1,
+    "purpose": "Alias for the Tool Center",
+    "he": "",
+    "syntax": "discover [list|search|details|category|toolkit] [OPTIONS]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Same implementation as tools",
+    "example": "discover search git",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "trust",
+    "group": 9,
+    "purpose": "Review source evidence and advisory blocks",
+    "he": "",
+    "syntax": "trust [ID [--version VERSION]]",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Local metadata; not malware-free certification; no binary execution",
+    "example": "trust trivy --version 0.69.4",
+    "menu": "trust",
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "reports capture",
+    "group": 7,
+    "purpose": "Capture a reusable snapshot",
+    "he": "",
+    "syntax": "reports capture [--modules system,updates,github,usage,backup,tools] [--privacy PRIVATE|SANITIZED|AGGREGATE] [--repo OWNER/REPO] [--receipt FILE] [--save]",
+    "risk": "READ,WRITE,NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Only requested modules; GitHub uses explicit GET; local usage reads numeric projection; --save writes JSON/HTML/Markdown",
+    "example": "reports capture --modules system --save",
+    "menu": [
+      "reports",
+      "capture"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "reports save",
+    "group": 7,
+    "purpose": "Save the last captured menu report without rescanning",
+    "he": "",
+    "syntax": "reports save",
+    "risk": "WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Saves cached context from this process; a fresh process must capture first",
+    "example": "reports save",
+    "menu": [
+      "reports",
+      "save"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "reports history",
+    "group": 7,
+    "purpose": "Browse saved snapshots",
+    "he": "",
+    "syntax": "reports history",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Edition-local history",
+    "example": "reports history",
+    "menu": [
+      "reports",
+      "history"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "reports compare",
+    "group": 7,
+    "purpose": "Compare compatible saved snapshots",
+    "he": "",
+    "syntax": "reports compare BEFORE.json AFTER.json",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "No rescan or network; same schema/modules/privacy required",
+    "example": "reports history",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "reports import",
+    "group": 7,
+    "purpose": "Import an explicit snapshot file",
+    "he": "",
+    "syntax": "reports import FILE.json",
+    "risk": "WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Validates version/size and projects allowlisted fields; no automatic upload",
+    "example": "reports history",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "github portfolio",
+    "group": 5,
+    "purpose": "Read-only GitHub portfolio",
+    "he": "",
+    "syntax": "github portfolio [--repo OWNER/REPO] [--limit 1..100] [--json]",
+    "risk": "NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Paginated authenticated GET; bounded coverage; no modifications",
+    "example": "github portfolio --limit 5",
+    "menu": [
+      "github",
+      "portfolio"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "github branches",
+    "group": 5,
+    "purpose": "Read-only GitHub branches",
+    "he": "",
+    "syntax": "github branches [--repo OWNER/REPO] [--limit 1..100] [--json]",
+    "risk": "NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Paginated authenticated GET; bounded coverage; no modifications",
+    "example": "github branches --limit 5",
+    "menu": [
+      "github",
+      "branches"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  }
+]

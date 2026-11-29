@@ -1,0 +1,1116 @@
+{
+  "toolkits": {
+    "system-administrator": [
+      "fastfetch",
+      "duf",
+      "gitleaks",
+      "trivy"
+    ],
+    "cli-beginner": [
+      "terminal",
+      "git",
+      "ripgrep",
+      "bat"
+    ],
+    "github-user": [
+      "git",
+      "gh",
+      "lazygit",
+      "delta"
+    ],
+    "local-ai-developer": [
+      "ollama",
+      "llama-cpp",
+      "uv"
+    ],
+    "powershell-user": [
+      "terminal",
+      "psfzf",
+      "fzf",
+      "oh-my-posh"
+    ],
+    "ai-developer": [
+      "codex",
+      "claude",
+      "gemini",
+      "git",
+      "ripgrep"
+    ]
+  },
+  "tools": [
+    {
+      "id": "codex",
+      "name": "codex",
+      "category": "ai",
+      "purpose": "Coding agent for terminal workflows",
+      "officialSource": "https://github.com/openai/codex",
+      "documentation": "https://github.com/openai/codex/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "codex",
+      "examples": [
+        "codex --help"
+      ],
+      "integration": "STRUCTURED ADAPTER",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/openai/codex",
+        "https://github.com/openai/codex/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "claude",
+      "name": "claude",
+      "category": "ai",
+      "purpose": "Coding agent with local project context",
+      "officialSource": "https://github.com/anthropics/claude-code",
+      "documentation": "https://github.com/anthropics/claude-code/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "UNKNOWN",
+      "detectCommand": "claude",
+      "examples": [
+        "claude --help"
+      ],
+      "integration": "STRUCTURED ADAPTER",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/anthropics/claude-code",
+        "https://github.com/anthropics/claude-code/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "gemini",
+      "name": "gemini",
+      "category": "ai",
+      "purpose": "Terminal coding and question-answering agent",
+      "officialSource": "https://github.com/google-gemini/gemini-cli",
+      "documentation": "https://github.com/google-gemini/gemini-cli/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "gemini",
+      "examples": [
+        "gemini --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/google-gemini/gemini-cli",
+        "https://github.com/google-gemini/gemini-cli/blob/main/README.md"
+      ],
+      "lifecycle": "RESTRICTED_ACCESS",
+      "limitations": "Upstream README reviewed 2026-11-28: Enterprise Code Assist focus; individual free/Google AI plans moved to Antigravity CLI. No launch, install or usage adapter. Verify current eligibility upstream."
+    },
+    {
+      "id": "qwen",
+      "name": "qwen",
+      "category": "ai",
+      "purpose": "Open-source terminal coding agent",
+      "officialSource": "https://github.com/QwenLM/qwen-code",
+      "documentation": "https://github.com/QwenLM/qwen-code/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "qwen",
+      "examples": [
+        "qwen --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/QwenLM/qwen-code",
+        "https://github.com/QwenLM/qwen-code/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "aider",
+      "name": "aider",
+      "category": "ai",
+      "purpose": "Pair programming in a Git checkout",
+      "officialSource": "https://github.com/Aider-AI/aider",
+      "documentation": "https://github.com/Aider-AI/aider/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "aider",
+      "examples": [
+        "aider --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/Aider-AI/aider",
+        "https://github.com/Aider-AI/aider/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "goose",
+      "name": "goose",
+      "category": "ai",
+      "purpose": "Extensible local developer agent",
+      "officialSource": "https://github.com/aaif-goose/goose",
+      "documentation": "https://github.com/aaif-goose/goose/blob/main/README.md",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "goose",
+      "examples": [
+        "goose --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/aaif-goose/goose",
+        "https://github.com/aaif-goose/goose/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "cline",
+      "name": "cline",
+      "category": "ai",
+      "purpose": "Coding assistant with editor integration",
+      "officialSource": "https://github.com/cline/cline",
+      "documentation": "https://github.com/cline/cline/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "",
+      "examples": [
+        "Read official documentation"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/cline/cline",
+        "https://github.com/cline/cline/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "terminal",
+      "name": "terminal",
+      "category": "terminal",
+      "purpose": "Named tabs and terminal workspaces on Windows",
+      "officialSource": "https://github.com/microsoft/terminal",
+      "documentation": "https://github.com/microsoft/terminal/blob/main/README.md",
+      "platforms": [
+        "windows"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "wt.exe",
+      "examples": [
+        "wt.exe --help"
+      ],
+      "integration": "MANAGEMENT",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/microsoft/terminal",
+        "https://github.com/microsoft/terminal/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "tmux",
+      "name": "tmux",
+      "category": "terminal",
+      "purpose": "Persistent terminal sessions and panes",
+      "officialSource": "https://github.com/tmux/tmux",
+      "documentation": "https://github.com/tmux/tmux/blob/master/.github/README.md",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "ISC",
+      "detectCommand": "tmux",
+      "examples": [
+        "tmux list-sessions"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/tmux/tmux",
+        "https://github.com/tmux/tmux/blob/master/.github/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "zellij",
+      "name": "zellij",
+      "category": "terminal",
+      "purpose": "Terminal workspace and pane management",
+      "officialSource": "https://github.com/zellij-org/zellij",
+      "documentation": "https://github.com/zellij-org/zellij/blob/main/README.md",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "zellij",
+      "examples": [
+        "zellij --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/zellij-org/zellij",
+        "https://github.com/zellij-org/zellij/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "wezterm",
+      "name": "wezterm",
+      "category": "terminal",
+      "purpose": "Cross-platform terminal emulator",
+      "officialSource": "https://github.com/wezterm/wezterm",
+      "documentation": "https://github.com/wezterm/wezterm/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "wezterm",
+      "examples": [
+        "wezterm --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/wezterm/wezterm",
+        "https://github.com/wezterm/wezterm/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "fzf",
+      "name": "fzf",
+      "category": "navigation",
+      "purpose": "Fuzzy selection from text lists",
+      "officialSource": "https://github.com/junegunn/fzf",
+      "documentation": "https://github.com/junegunn/fzf/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "fzf",
+      "examples": [
+        "fzf --help"
+      ],
+      "integration": "LAUNCH",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/junegunn/fzf",
+        "https://github.com/junegunn/fzf/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "psfzf",
+      "name": "psfzf",
+      "category": "navigation",
+      "purpose": "PowerShell integration for fuzzy selection",
+      "officialSource": "https://github.com/kelleyma49/PSFzf",
+      "documentation": "https://github.com/kelleyma49/PSFzf/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "",
+      "examples": [
+        "Read official documentation"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/kelleyma49/PSFzf",
+        "https://github.com/kelleyma49/PSFzf/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "ripgrep",
+      "name": "ripgrep",
+      "category": "navigation",
+      "purpose": "Fast recursive text search",
+      "officialSource": "https://github.com/BurntSushi/ripgrep",
+      "documentation": "https://github.com/BurntSushi/ripgrep/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT OR Unlicense",
+      "detectCommand": "rg",
+      "examples": [
+        "rg --help"
+      ],
+      "integration": "LAUNCH",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/BurntSushi/ripgrep",
+        "https://github.com/BurntSushi/ripgrep/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "fd",
+      "name": "fd",
+      "category": "navigation",
+      "purpose": "Find files with concise patterns",
+      "officialSource": "https://github.com/sharkdp/fd",
+      "documentation": "https://github.com/sharkdp/fd/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT OR Apache-2.0",
+      "detectCommand": "fd",
+      "examples": [
+        "fd --help"
+      ],
+      "integration": "LAUNCH",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/sharkdp/fd",
+        "https://github.com/sharkdp/fd/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "zoxide",
+      "name": "zoxide",
+      "category": "navigation",
+      "purpose": "Jump to frequently used directories",
+      "officialSource": "https://github.com/ajeetdsouza/zoxide",
+      "documentation": "https://github.com/ajeetdsouza/zoxide/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "zoxide",
+      "examples": [
+        "zoxide --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/ajeetdsouza/zoxide",
+        "https://github.com/ajeetdsouza/zoxide/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "yazi",
+      "name": "yazi",
+      "category": "navigation",
+      "purpose": "Terminal file manager",
+      "officialSource": "https://github.com/sxyazi/yazi",
+      "documentation": "https://github.com/sxyazi/yazi/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "yazi",
+      "examples": [
+        "yazi --help"
+      ],
+      "integration": "LAUNCH",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/sxyazi/yazi",
+        "https://github.com/sxyazi/yazi/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "atuin",
+      "name": "atuin",
+      "category": "navigation",
+      "purpose": "Search shell history with optional sync",
+      "officialSource": "https://github.com/atuinsh/atuin",
+      "documentation": "https://github.com/atuinsh/atuin/blob/main/README.md",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "atuin",
+      "examples": [
+        "atuin --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/atuinsh/atuin",
+        "https://github.com/atuinsh/atuin/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "git",
+      "name": "git",
+      "category": "git",
+      "purpose": "Track source changes and branches",
+      "officialSource": "https://github.com/git/git",
+      "documentation": "https://github.com/git/git/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "UNKNOWN",
+      "detectCommand": "git",
+      "examples": [
+        "git --help"
+      ],
+      "integration": "MANAGEMENT",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/git/git",
+        "https://github.com/git/git/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "gh",
+      "name": "gh",
+      "category": "git",
+      "purpose": "Inspect GitHub repositories and pull requests",
+      "officialSource": "https://github.com/cli/cli",
+      "documentation": "https://github.com/cli/cli/blob/trunk/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "gh",
+      "examples": [
+        "gh --help"
+      ],
+      "integration": "STRUCTURED ADAPTER",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/cli/cli",
+        "https://github.com/cli/cli/blob/trunk/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "lazygit",
+      "name": "lazygit",
+      "category": "git",
+      "purpose": "Interactive Git status and history",
+      "officialSource": "https://github.com/jesseduffield/lazygit",
+      "documentation": "https://github.com/jesseduffield/lazygit/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "lazygit",
+      "examples": [
+        "lazygit --help"
+      ],
+      "integration": "LAUNCH",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/jesseduffield/lazygit",
+        "https://github.com/jesseduffield/lazygit/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "delta",
+      "name": "delta",
+      "category": "git",
+      "purpose": "Readable source diffs",
+      "officialSource": "https://github.com/dandavison/delta",
+      "documentation": "https://github.com/dandavison/delta/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "delta",
+      "examples": [
+        "delta --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/dandavison/delta",
+        "https://github.com/dandavison/delta/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "gum",
+      "name": "gum",
+      "category": "appearance",
+      "purpose": "Terminal prompts and formatting primitives",
+      "officialSource": "https://github.com/charmbracelet/gum",
+      "documentation": "https://github.com/charmbracelet/gum/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "gum",
+      "examples": [
+        "gum --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/charmbracelet/gum",
+        "https://github.com/charmbracelet/gum/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "starship",
+      "name": "starship",
+      "category": "appearance",
+      "purpose": "Configurable shell prompt",
+      "officialSource": "https://github.com/starship/starship",
+      "documentation": "https://github.com/starship/starship/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "ISC",
+      "detectCommand": "starship",
+      "examples": [
+        "starship --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/starship/starship",
+        "https://github.com/starship/starship/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "oh-my-posh",
+      "name": "oh-my-posh",
+      "category": "appearance",
+      "purpose": "Themed cross-shell prompts",
+      "officialSource": "https://github.com/JanDeDobbeleer/oh-my-posh",
+      "documentation": "https://github.com/JanDeDobbeleer/oh-my-posh/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "oh-my-posh",
+      "examples": [
+        "oh-my-posh --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/JanDeDobbeleer/oh-my-posh",
+        "https://github.com/JanDeDobbeleer/oh-my-posh/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "bat",
+      "name": "bat",
+      "category": "appearance",
+      "purpose": "Display files with syntax highlighting",
+      "officialSource": "https://github.com/sharkdp/bat",
+      "documentation": "https://github.com/sharkdp/bat/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT OR Apache-2.0",
+      "detectCommand": "bat",
+      "examples": [
+        "bat --help"
+      ],
+      "integration": "LAUNCH",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/sharkdp/bat",
+        "https://github.com/sharkdp/bat/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "btop",
+      "name": "btop",
+      "category": "system",
+      "purpose": "Interactive CPU memory and process monitoring",
+      "officialSource": "https://github.com/aristocratos/btop",
+      "documentation": "https://github.com/aristocratos/btop/blob/main/README.md",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "btop",
+      "examples": [
+        "btop --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/aristocratos/btop",
+        "https://github.com/aristocratos/btop/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "fastfetch",
+      "name": "fastfetch",
+      "category": "system",
+      "purpose": "Summarize system information",
+      "officialSource": "https://github.com/fastfetch-cli/fastfetch",
+      "documentation": "https://github.com/fastfetch-cli/fastfetch/blob/dev/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "fastfetch",
+      "examples": [
+        "fastfetch --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/fastfetch-cli/fastfetch",
+        "https://github.com/fastfetch-cli/fastfetch/blob/dev/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "dust",
+      "name": "dust",
+      "category": "system",
+      "purpose": "Understand directory disk usage",
+      "officialSource": "https://github.com/bootandy/dust",
+      "documentation": "https://github.com/bootandy/dust/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "dust",
+      "examples": [
+        "dust --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/bootandy/dust",
+        "https://github.com/bootandy/dust/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "duf",
+      "name": "duf",
+      "category": "system",
+      "purpose": "Inspect filesystem space",
+      "officialSource": "https://github.com/muesli/duf",
+      "documentation": "https://github.com/muesli/duf/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "duf",
+      "examples": [
+        "duf --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/muesli/duf",
+        "https://github.com/muesli/duf/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "mise",
+      "name": "mise",
+      "category": "development",
+      "purpose": "Manage developer runtimes and tasks",
+      "officialSource": "https://github.com/jdx/mise",
+      "documentation": "https://github.com/jdx/mise/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "mise",
+      "examples": [
+        "mise --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/jdx/mise",
+        "https://github.com/jdx/mise/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "just",
+      "name": "just",
+      "category": "development",
+      "purpose": "Run project recipes explicitly",
+      "officialSource": "https://github.com/casey/just",
+      "documentation": "https://github.com/casey/just/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "CC0-1.0",
+      "detectCommand": "just",
+      "examples": [
+        "just --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/casey/just",
+        "https://github.com/casey/just/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "uv",
+      "name": "uv",
+      "category": "development",
+      "purpose": "Manage Python packages and environments",
+      "officialSource": "https://github.com/astral-sh/uv",
+      "documentation": "https://github.com/astral-sh/uv/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT OR Apache-2.0",
+      "detectCommand": "uv",
+      "examples": [
+        "uv --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/astral-sh/uv",
+        "https://github.com/astral-sh/uv/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "pipx",
+      "name": "pipx",
+      "category": "development",
+      "purpose": "Isolate Python command-line applications",
+      "officialSource": "https://github.com/pypa/pipx",
+      "documentation": "https://github.com/pypa/pipx/blob/main/docs/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "pipx",
+      "examples": [
+        "pipx --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/pypa/pipx",
+        "https://github.com/pypa/pipx/blob/main/docs/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "ollama",
+      "name": "ollama",
+      "category": "local-ai",
+      "purpose": "Run local language models",
+      "officialSource": "https://github.com/ollama/ollama",
+      "documentation": "https://github.com/ollama/ollama/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "ollama",
+      "examples": [
+        "ollama --help"
+      ],
+      "integration": "MANAGEMENT",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/ollama/ollama",
+        "https://github.com/ollama/ollama/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "llama-cpp",
+      "name": "llama-cpp",
+      "category": "local-ai",
+      "purpose": "Native local model inference tools",
+      "officialSource": "https://github.com/ggml-org/llama.cpp",
+      "documentation": "https://github.com/ggml-org/llama.cpp/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "llama-cli",
+      "examples": [
+        "llama-cli --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/ggml-org/llama.cpp",
+        "https://github.com/ggml-org/llama.cpp/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "ccusage",
+      "name": "ccusage",
+      "category": "usage",
+      "purpose": "Review local AI usage across supported providers",
+      "officialSource": "https://github.com/ccusage/ccusage",
+      "documentation": "https://github.com/ccusage/ccusage/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "ccusage",
+      "examples": [
+        "ccusage --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/ccusage/ccusage",
+        "https://github.com/ccusage/ccusage/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional discovery only. Upstream Codex support is experimental; telemetry/network/pricing behavior must be reviewed before any future adapter. Never executed or downloaded by GK."
+    },
+    {
+      "id": "gitleaks",
+      "name": "gitleaks",
+      "category": "security",
+      "purpose": "Scan source for potential secrets",
+      "officialSource": "https://github.com/gitleaks/gitleaks",
+      "documentation": "https://github.com/gitleaks/gitleaks/blob/master/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "MIT",
+      "detectCommand": "gitleaks",
+      "examples": [
+        "gitleaks --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/gitleaks/gitleaks",
+        "https://github.com/gitleaks/gitleaks/blob/master/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    },
+    {
+      "id": "trivy",
+      "name": "trivy",
+      "category": "security",
+      "purpose": "Inspect artifacts for vulnerabilities and misconfiguration",
+      "officialSource": "https://github.com/aquasecurity/trivy",
+      "documentation": "https://github.com/aquasecurity/trivy/blob/main/README.md",
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "trivy",
+      "examples": [
+        "trivy --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/aquasecurity/trivy",
+        "https://github.com/aquasecurity/trivy/blob/main/README.md",
+        "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Reviewed advisory blocks CLI 0.69.4; Docker images 0.69.5/0.69.6 were also affected. Channel/version matters. No automatic launch or installation. Not a full vulnerability scan."
+    },
+    {
+      "id": "osv-scanner",
+      "name": "osv-scanner",
+      "category": "security",
+      "purpose": "Match dependencies to known vulnerability advisories",
+      "officialSource": "https://github.com/google/osv-scanner",
+      "documentation": "https://github.com/google/osv-scanner/blob/main/README.md",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "platformCoverage": "Upstream project targets; GK native compatibility VERIFY unless tested",
+      "license": "Apache-2.0",
+      "detectCommand": "osv-scanner",
+      "examples": [
+        "osv-scanner --help"
+      ],
+      "integration": "DISCOVERY",
+      "reviewedAt": "2026-11-28",
+      "evidence": [
+        "https://github.com/google/osv-scanner",
+        "https://github.com/google/osv-scanner/blob/main/README.md"
+      ],
+      "lifecycle": "REPOSITORY_NOT_ARCHIVED",
+      "limitations": "Optional external software. No security certification; authentication, side effects and platform details follow upstream documentation."
+    }
+  ],
+  "schemaVersion": 1
+}

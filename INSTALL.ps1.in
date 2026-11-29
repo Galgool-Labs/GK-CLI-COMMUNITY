@@ -1,0 +1,25 @@
+# Windows PowerShell 5.1-compatible entry point. No downloads or policy changes.
+[CmdletBinding()]
+param([ValidateSet('gk','gkc')][string]$CommandName='gk',
+ [string]$BinDirectory=(Join-Path $HOME '.local/bin'),
+ [string]$InstallRoot=(Join-Path $HOME '.local/share/gk-cli-community/releases'),
+ [ValidateSet('User','None')][string]$PathMode='User', [switch]$Preview)
+$ErrorActionPreference='Stop'
+try {
+ $pwsh=Get-Command pwsh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+ if(!$pwsh){throw 'PowerShell 7 is required. Obtain the official Microsoft MSI (USB transfer is supported), install it and reopen your terminal. See https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows . No Git, account or WinGet required.'}
+ $major=& $pwsh.Source -NoProfile -Command '$PSVersionTable.PSVersion.Major'
+ if($LASTEXITCODE -or "$major" -notmatch '^\d+$' -or [int]$major -lt 7){throw 'PowerShell 7 or newer is required. See INSTALLATION.md.'}
+ $stream=[IO.File]::OpenRead((Join-Path $PSScriptRoot 'install-pilot.ps1'));$sha=[Security.Cryptography.SHA256]::Create()
+ try{$hash=([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-','')}finally{$stream.Dispose();$sha.Dispose()}
+ if($hash -cne '@@INSTALLER_HASH@@'){throw 'Installer integrity failure; obtain an intact package from the trusted release channel.'}
+ $options=@{Edition='Community';ExpectedSourceSHA='@@SOURCE_SHA@@';ExpectedManifestSHA='@@MANIFEST_HASH@@';CommandName=$CommandName;BinDirectory=$BinDirectory;InstallRoot=$InstallRoot;PathMode=$PathMode}
+ if($PSVersionTable.PSVersion.Major -ge 7){& (Join-Path $PSScriptRoot 'install-pilot.ps1') @options -WhatIf:$Preview}
+ else{
+  $args7=@('-NoProfile','-File',(Join-Path $PSScriptRoot 'install-pilot.ps1'))
+  foreach($key in $options.Keys){$args7+=('-'+$key);$args7+=$options[$key]}
+  if($Preview){$args7+='-WhatIf'}
+  & $pwsh.Source @args7
+  if($LASTEXITCODE){throw 'Installation failed; inspect the preceding message. Managed backups are retained.'}
+ }
+}catch{Write-Error $_;exit 1}

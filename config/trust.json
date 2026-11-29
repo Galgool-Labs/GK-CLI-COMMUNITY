@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-28",
+  "limitations": "A source check is not a malware-free certification. Advisory coverage is partial and review-date specific.",
+  "blocked": [
+    {"id":"trivy","versions":["0.69.4"],"reason":"Upstream reports a compromised CLI release. Do not execute it, including for version detection.","evidence":"https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23","reviewedAt":"2026-11-28"}
+  ]
+}
