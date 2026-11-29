@@ -92,6 +92,50 @@ Explain pinned installation
 - Compatibility: Windows/Linux
 - Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
 
+## gk update self
+
+Preview and approve this edition update
+
+- Syntax: `gk update self [check]`
+- Example: `gk update self`
+- Risk: NETWORK,WRITE
+- Side effects: Interactive preview and YES consent; redirected input checks only; official release metadata digest trust
+- Compatibility: Windows/Linux
+- Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
+
+## gk update self install
+
+Install a verified edition package
+
+- Syntax: `gk update self install --package ZIP --sha256 HASH [--apply]`
+- Example: `gk update self install --package PACKAGE.zip --sha256 TRUSTED_SHA256`
+- Risk: WRITE
+- Side effects: Preview unless --apply; verifies hash and retains previous release; refuses package-manager ownership
+- Compatibility: Windows/Linux
+- Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
+
+## gk update self history
+
+Show package update history
+
+- Syntax: `gk update self history`
+- Example: `gk update self history`
+- Risk: READ
+- Side effects: Reads edition-local version history
+- Compatibility: Windows/Linux
+- Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
+
+## gk update self rollback
+
+Restore retained verified release
+
+- Syntax: `gk update self rollback [--apply]`
+- Example: `gk update self rollback`
+- Risk: WRITE
+- Side effects: Preview unless --apply; verifies retained payload
+- Compatibility: Windows/Linux
+- Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
+
 ## gk update tools
 
 Inspect developer tools

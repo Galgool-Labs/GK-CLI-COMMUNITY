@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Existing public regression suites
         shell: pwsh
         run: |
@@ -24,6 +25,8 @@ jobs:
         run: |
           ./tools/build-community-release.ps1 -Destination "$env:RUNNER_TEMP/community-build"
           ./tests/standalone.smoke.ps1 -Package "$env:RUNNER_TEMP/community-build/package"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./tests/self-update.smoke.ps1 -Package "$env:RUNNER_TEMP/community-build/package"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -43,6 +46,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Native Linux installer and regression suites
         shell: pwsh
         run: |
@@ -55,4 +59,6 @@ jobs:
         run: |
           ./tools/build-community-release.ps1 -Destination "$env:RUNNER_TEMP/community-build"
           ./tests/standalone-linux.smoke.ps1 -Package "$env:RUNNER_TEMP/community-build/package"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./tests/self-update.smoke.ps1 -Package "$env:RUNNER_TEMP/community-build/package"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

@@ -1,3 +1,7 @@
+# 0.4.0-beta.7 — distribution candidate
+
+User-level Windows wrapper, Ubuntu entry point, explicit edition-aware package updates, history and rollback. DEB and WinGet submission candidates; no external repository acceptance claimed. See DISTRIBUTION.md for prerequisites and ownership.
+
 # Changelog
 
 ## 0.4.0-beta.6 — cross-platform acceptance candidate

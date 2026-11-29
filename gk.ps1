@@ -916,6 +916,7 @@ function Cmd-AiDispatch([string[]]$Rest) {
 }
 
 function Cmd-UpdateDispatch([string[]]$Rest) {
+    if ($Rest.Count -and $Rest[0] -eq 'self') { . (Join-Path $PSScriptRoot 'modules/distribution.ps1'); Invoke-GkSelfUpdate @(Get-RestAfter $Rest 1); return }
     if ($Rest.Count -and $Rest[0] -eq 'tools') { . (Join-Path $PSScriptRoot 'modules/updates.ps1'); Invoke-GkUpdateCenter @(Get-RestAfter $Rest 1); return }
     if ($Rest.Count -and $Rest[0] -eq 'packages') { . (Join-Path $PSScriptRoot 'modules/updates.ps1'); Invoke-GkPackageInventory @(Get-RestAfter $Rest 1); return }
     $updater = Join-Path $PSScriptRoot 'scripts\update.ps1'

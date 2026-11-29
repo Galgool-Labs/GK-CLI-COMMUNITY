@@ -10,7 +10,8 @@ param(
  [ValidateSet('User','None')][string]$PathMode='User',
  [string]$InstallRoot,
  [ValidateSet('gk','gkc')][string]$CommandName,
- [switch]$MakeExecutable
+ [switch]$MakeExecutable,
+ [ValidateSet('standalone','winget')][string]$InstallationManager='standalone'
 )
 $ErrorActionPreference='Stop'
 if(!$IsWindows -and !$IsLinux){throw 'Unsupported platform. No changes made.'}
@@ -59,7 +60,7 @@ $receiptPath=Join-Path $destination 'PILOT-RELEASE.json'
 $receipt=[ordered]@{schemaVersion=1;edition=$Edition;sourceCommit=$ExpectedSourceSHA;version=$manifest.version;archiveSHA256=$release.sha256;updatePolicy='explicit-pinned-package'}
 if(Test-Path -LiteralPath $receiptPath){$prior=Get-Content -LiteralPath $receiptPath -Raw|ConvertFrom-Json;if($prior.sourceCommit -cne $ExpectedSourceSHA -or $prior.edition -cne $Edition -or $prior.archiveSHA256 -ine $release.sha256){throw 'Installed pilot receipt differs; no launcher changes made'}}
 else{$receipt | ConvertTo-Json | Set-Content -LiteralPath $receiptPath -Encoding utf8}
-if($IsWindows){& (Join-Path $destination 'install.ps1') -BinDirectory $BinDirectory -CommandName $command -ExpectedVersion $manifest.version -PathMode $PathMode}
+if($IsWindows){& (Join-Path $destination 'install.ps1') -BinDirectory $BinDirectory -CommandName $command -ExpectedVersion $manifest.version -PathMode $PathMode -InstallationManager $InstallationManager}
 else{& (Join-Path $destination 'install-unix.ps1') -BinDirectory $BinDirectory -CommandName $command -ExpectedVersion $manifest.version -MakeExecutable:$MakeExecutable}
 $savedPath=$env:PATH
 try{

@@ -10,6 +10,10 @@ Examples are generated from the command registry. Read risk and side effects in 
 - `gk setup machine`
 - `gk update`
 - `gk update apply`
+- `gk update self`
+- `gk update self install --package PACKAGE.zip --sha256 TRUSTED_SHA256`
+- `gk update self history`
+- `gk update self rollback`
 - `gk update tools`
 - `gk update tools --scan --apply`
 - `gk update packages`
