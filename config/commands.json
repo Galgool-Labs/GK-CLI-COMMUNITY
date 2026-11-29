@@ -104,6 +104,66 @@
     "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
   },
   {
+    "command": "update self",
+    "group": 3,
+    "purpose": "Check this edition release channel",
+    "he": "בדיקת עדכוני מהדורה",
+    "syntax": "update self check",
+    "risk": "NETWORK",
+    "platform": "Windows/Linux",
+    "effects": "Read-only release metadata; no installation",
+    "example": "update self",
+    "menu": [
+      "update",
+      "self",
+      "check"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "update self install",
+    "group": 3,
+    "purpose": "Install a verified edition package",
+    "he": "התקנת חבילת מהדורה מאומתת",
+    "syntax": "update self install --package ZIP --sha256 HASH [--apply]",
+    "risk": "WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Preview unless --apply; verifies hash and retains previous release; refuses package-manager ownership",
+    "example": "update self install --package PACKAGE.zip --sha256 TRUSTED_SHA256",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "update self history",
+    "group": 3,
+    "purpose": "Show package update history",
+    "he": "היסטוריית עדכונים",
+    "syntax": "update self history",
+    "risk": "READ",
+    "platform": "Windows/Linux",
+    "effects": "Reads edition-local version history",
+    "example": "update self history",
+    "menu": [
+      "update",
+      "self",
+      "history"
+    ],
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
+    "command": "update self rollback",
+    "group": 3,
+    "purpose": "Restore retained verified release",
+    "he": "שחזור גרסה קודמת",
+    "syntax": "update self rollback [--apply]",
+    "risk": "WRITE",
+    "platform": "Windows/Linux",
+    "effects": "Preview unless --apply; verifies retained payload",
+    "example": "update self rollback",
+    "menu": null,
+    "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
+  },
+  {
     "command": "update tools",
     "group": 3,
     "purpose": "Inspect developer tools",

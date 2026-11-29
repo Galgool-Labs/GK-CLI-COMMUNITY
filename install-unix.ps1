@@ -8,6 +8,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if (-not $IsLinux) { throw 'This installer targets Linux; use install.ps1 on Windows' }
+if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'DISTRIBUTION.json')) { throw 'System-package payload is owned by its package manager; standalone installation refused.' }
 $version = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Raw).Trim()
 if ($ExpectedVersion -and $version -cne $ExpectedVersion) { throw "Version mismatch: $version (expected $ExpectedVersion)" }
 . (Join-Path $PSScriptRoot 'modules/installation.ps1')

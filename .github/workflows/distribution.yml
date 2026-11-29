@@ -1,0 +1,94 @@
+name: Distribution package acceptance
+on:
+  pull_request:
+    paths:
+      - 'packaging/**'
+      - 'tools/build-packages.py'
+      - 'modules/distribution.ps1'
+      - '.github/workflows/distribution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'Galgool-Labs/GK-CLI-COMMUNITY'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Reviewed build-only packages in disposable runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y nsis dpkg-dev debhelper
+          dpkg-query -W nsis dpkg-dev debhelper
+      - name: Build standalone, EXE, DEB and unsigned source package
+        shell: pwsh
+        run: |
+          ./tools/build-community-release.ps1 -Destination "$env:RUNNER_TEMP/standalone"
+          python3 ./tools/build-packages.py --package "$env:RUNNER_TEMP/standalone/package" --payload "$env:RUNNER_TEMP/standalone/payload" --output "$env:RUNNER_TEMP/distribution" --nsis makensis --source-package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Actual Ubuntu packages and ownership
+        shell: bash
+        run: |
+          set -euo pipefail
+          dpkg-deb --info "$RUNNER_TEMP"/distribution/*.deb
+          sudo dpkg -i "$RUNNER_TEMP"/distribution/*.deb
+          gkc version
+          gkc help 'update self'
+          gkc update self install --package absent.zip --sha256 0000000000000000000000000000000000000000000000000000000000000000 --apply > "$RUNNER_TEMP/ownership.txt" 2>&1 && exit 1 || test "$?" -eq 2
+          grep -F 'Owned by apt' "$RUNNER_TEMP/ownership.txt"
+          sudo dpkg -i "$RUNNER_TEMP"/distribution/*.deb
+          sudo dpkg -r gk-cli-community
+          test ! -e /usr/bin/gkc
+      - name: User-local Linux package regression
+        shell: pwsh
+        run: |
+          ./tests/distribution.smoke.ps1
+          ./tests/standalone-linux.smoke.ps1 -Package "$env:RUNNER_TEMP/standalone/package"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: distribution-candidate
+          path: |
+            ${{ runner.temp }}/distribution/*.exe
+            ${{ runner.temp }}/distribution/*.deb
+            ${{ runner.temp }}/distribution/*.dsc
+            ${{ runner.temp }}/distribution/*.tar.*
+            ${{ runner.temp }}/distribution/*.changes
+            ${{ runner.temp }}/distribution/*.buildinfo
+            ${{ runner.temp }}/distribution/SHA256SUMS
+            ${{ runner.temp }}/distribution/distribution-receipt.json
+            ${{ runner.temp }}/distribution/winget/
+          retention-days: 1
+          if-no-files-found: error
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: distribution-candidate
+          path: artifacts
+      - name: Actual silent installer and Unicode recovery fixtures
+        shell: pwsh
+        run: |
+          $exe=Get-ChildItem ./artifacts -Filter *.exe | Select-Object -First 1
+          ./tests/nsis.smoke.ps1 -Installer $exe.FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./tests/distribution.smoke.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: WinGet schema validation when available
+        shell: pwsh
+        run: |
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest ./artifacts/winget
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } else { Write-Host 'VERIFY WinGet validator absent on this runner; validate on release workstation.' }

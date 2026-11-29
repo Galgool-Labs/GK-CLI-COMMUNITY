@@ -94,7 +94,8 @@ function Restore-GkInstallSnapshot([string]$Snapshot, $State) {
 function Install-GkWindows {
     [CmdletBinding(SupportsShouldProcess)]
     param([Parameter(Mandatory)][string]$Repository, [Parameter(Mandatory)][string]$BinDirectory,
-        [ValidateSet('User','None')][string]$PathMode = 'User', [string]$ExpectedVersion, [string]$CommandName)
+        [ValidateSet('User','None')][string]$PathMode = 'User', [string]$ExpectedVersion, [string]$CommandName,
+        [ValidateSet('standalone','winget')][string]$InstallationManager='standalone')
     if (-not $IsWindows) { throw 'Windows installer unavailable on this platform' }
     Assert-GkInstallPath $Repository
     $Repository = [IO.Path]::GetFullPath($Repository)
@@ -102,6 +103,8 @@ function Install-GkWindows {
     $CommandName = Resolve-GkLauncherName $Repository $CommandName
     $edition = Get-GkEdition $Repository
     $state = Get-GkWindowsInstallState $BinDirectory $CommandName $edition
+    if ($state.Manifest.manager -and $state.Manifest.manager -ne 'standalone' -and $state.Manifest.manager -cne $InstallationManager) { throw 'Package-manager-owned installation; update with its existing package manager.' }
+    if (Test-Path -LiteralPath (Join-Path $Repository 'DISTRIBUTION.json')) { throw 'System-package payload cannot be installed as a standalone launcher.' }
     $scriptPath = Join-Path $Repository 'gk.ps1'
     foreach ($relative in @('gk.ps1','launchers/gk.ps1','launchers/gk.cmd','VERSION')) {
         $path = Join-Path $Repository $relative
@@ -120,7 +123,7 @@ function Install-GkWindows {
         $oldPath = [Environment]::GetEnvironmentVariable('Path','User')
         $newPath = Get-GkAppendedPath $oldPath $BinDirectory
     }
-    $same = $state.Manifest -and $state.Manifest.repository -ceq $Repository -and $state.Manifest.runtime -ceq $runtime -and $state.Manifest.version -ceq $version -and
+    $same = $state.Manifest -and $state.Manifest.manager -ceq $InstallationManager -and $state.Manifest.repository -ceq $Repository -and $state.Manifest.runtime -ceq $runtime -and $state.Manifest.version -ceq $version -and
         [IO.File]::ReadAllText($state.Paths['gk.ps1']) -ceq $text -and [IO.File]::ReadAllText($state.Paths['gk.cmd']) -ceq $cmdText
     if ($same -and ($PathMode -eq 'None' -or $oldPath -ceq $newPath)) { Write-Host "GK $version already installed; no changes"; return }
     Write-Host "Install GK $version from $Repository to $BinDirectory (PATH: $PathMode)"
@@ -132,13 +135,14 @@ function Install-GkWindows {
     $snapshot = $null; $mutation = $false
     try {
         $state = Get-GkWindowsInstallState $BinDirectory $CommandName $edition
+        if ($state.Manifest.manager -and $state.Manifest.manager -ne 'standalone' -and $state.Manifest.manager -cne $InstallationManager) { throw 'Package-manager ownership changed; operation refused.' }
         [void][IO.Directory]::CreateDirectory($stage)
         [IO.File]::WriteAllText((Join-Path $stage 'gk.ps1'), $text, [Text.UTF8Encoding]::new($false))
         [IO.File]::WriteAllText((Join-Path $stage 'gk.cmd'), $cmdText, [Text.UTF8Encoding]::new($false))
         $hashes = @{}
         foreach ($name in @('gk.ps1','gk.cmd')) { $hashes[$name] = Get-GkInstallHash (Join-Path $stage $name) }
         $owner = if ($edition -eq 'Community') { 'GK-CLI-Community/launcher-v2' } else { 'GK-CLI/launcher-v2' }
-        $manifest = [ordered]@{owner=$owner;schemaVersion=1;edition=$edition;commandName=$CommandName;repository=$Repository;runtime=$runtime;version=$version;hashes=$hashes}
+        $manifest = [ordered]@{owner=$owner;schemaVersion=1;edition=$edition;commandName=$CommandName;repository=$Repository;runtime=$runtime;version=$version;hashes=$hashes;manager=$InstallationManager}
         [IO.File]::WriteAllText((Join-Path $stage 'gk.install.json'), ($manifest | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
         $snapshot = Save-GkInstallSnapshot $BinDirectory $state $oldPath
         $mutation = $true
@@ -160,12 +164,14 @@ function Install-GkWindows {
 }
 function Uninstall-GkWindows {
     [CmdletBinding(SupportsShouldProcess)]
-    param([Parameter(Mandatory)][string]$Repository, [Parameter(Mandatory)][string]$BinDirectory, [string]$CommandName)
+    param([Parameter(Mandatory)][string]$Repository, [Parameter(Mandatory)][string]$BinDirectory, [string]$CommandName,
+        [ValidateSet('standalone','winget')][string]$InstallationManager='standalone')
     if (-not $IsWindows) { throw 'Windows uninstaller unavailable on this platform' }
     $CommandName = Resolve-GkLauncherName $Repository $CommandName
     $edition = Get-GkEdition $Repository
     $state = Get-GkWindowsInstallState $BinDirectory $CommandName $edition
     $scriptPath = Join-Path ([IO.Path]::GetFullPath($Repository)) 'gk.ps1'
+    if ($state.Manifest.manager -and $state.Manifest.manager -ne 'standalone' -and $state.Manifest.manager -cne $InstallationManager) { throw 'Use the owning package manager to uninstall this launcher.' }
     if (($state.Manifest -and $state.Manifest.repository -cne [IO.Path]::GetFullPath($Repository)) -or
         ($state.LegacyScript -and $state.LegacyScript -cne $scriptPath)) { throw 'Launcher targets another checkout; use that checkout to uninstall' }
     if (-not $state.Manifest -and -not $state.LegacyScript) { Write-Host 'No managed launcher installed'; return }

@@ -38,6 +38,7 @@ Copy-Item (Join-Path $root 'tools/install-pilot.ps1') $package
 $template=[IO.File]::ReadAllText((Join-Path $root 'INSTALL.ps1.in'))
 $template=$template.Replace('@@SOURCE_SHA@@',$sha).Replace('@@MANIFEST_HASH@@',(Get-FileHash $manifestPath).Hash).Replace('@@INSTALLER_HASH@@',(Get-FileHash (Join-Path $package 'install-pilot.ps1')).Hash)
 [IO.File]::WriteAllText((Join-Path $package 'INSTALL.ps1'),$template)
+Copy-Item (Join-Path $root 'packaging/install.sh') (Join-Path $package 'install.sh')
 foreach($doc in @('INSTALLATION.md','RELEASE-NOTES.md','LICENSE')){Copy-Item (Join-Path $root $doc) $package}
 $asset=Join-Path $output "GK-CLI-Community-Standalone-$version.zip"
 [IO.Compression.ZipFile]::CreateFromDirectory($package,$asset)

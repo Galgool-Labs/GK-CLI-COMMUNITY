@@ -1,0 +1,45 @@
+#Requires -Version 7
+[CmdletBinding()]
+param([ValidateSet('Install','Uninstall')][string]$Action,
+ [Parameter(Mandatory)][string]$ControllerRoot,[string]$Package,
+ [ValidateSet('gk','gkc')][string]$CommandName,
+ [ValidateSet('standalone','winget')][string]$Manager,
+ [string]$BinDirectory,[ValidateSet('User','None')][string]$PathMode)
+$ErrorActionPreference='Stop'
+function Assert-Path([string]$Path){
+ $p=[IO.Path]::GetFullPath($Path)
+ while($p){if((Test-Path -LiteralPath $p) -and (Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Linked installation paths refused'};$p=Split-Path $p}
+}
+try{
+ Assert-Path $ControllerRoot;Assert-Path $BinDirectory
+ $recordPath=Join-Path $ControllerRoot 'controller.json'
+ $prior=if(Test-Path -LiteralPath $recordPath){Get-Content -LiteralPath $recordPath -Raw|ConvertFrom-Json}else{$null}
+ if($prior -and ($prior.owner -cne 'GK-CLI-Community/NSIS-v1' -or $prior.commandName -cne $CommandName -or $prior.manager -cne $Manager -or $prior.bin -cne $BinDirectory)){throw 'Existing installer controller has different ownership; use its existing installer'}
+ if(!$prior -and (Test-Path -LiteralPath $ControllerRoot) -and @(Get-ChildItem -LiteralPath $ControllerRoot -Force).Count){throw 'Destination is not empty and has no owned controller'}
+ if($Action -eq 'Uninstall'){
+  if(!$prior){throw 'Owned installation receipt missing; nothing removed'}
+  $manifest=Get-Content -LiteralPath (Join-Path $prior.bin "$CommandName.install.json") -Raw|ConvertFrom-Json
+  if($manifest.repository -cne $prior.repository){throw 'Launcher has moved to another release; uninstall refused. Use the current installer.'}
+  & (Join-Path $manifest.repository 'uninstall.ps1') -BinDirectory $prior.bin -CommandName $CommandName -InstallationManager $Manager
+  exit 0
+ }
+ if(!(Test-Path -LiteralPath "$Package/INSTALL.ps1")){throw 'Embedded verified package missing'}
+ $binManifest=Join-Path $BinDirectory "$CommandName.install.json"
+ $before=if(Test-Path -LiteralPath $binManifest){Get-Content -LiteralPath $binManifest -Raw|ConvertFrom-Json}else{$null}
+ $releases=if($before){Split-Path $before.repository}else{Join-Path $HOME '.local/share/gk-cli-community/releases'}
+ # Custom controller directories also isolate fixtures without changing live settings.
+ if(!$before -and $PathMode -eq 'None'){$releases=Join-Path (Split-Path $BinDirectory) 'releases'}
+ $oldPath=[Environment]::GetEnvironmentVariable('Path','User')
+ try{
+  & "$Package/INSTALL.ps1" -CommandName $CommandName -BinDirectory $BinDirectory -InstallRoot $releases -PathMode $PathMode -InstallationManager $Manager
+  if(!$?){throw 'Embedded installer failed'}
+  $after=Get-Content -LiteralPath $binManifest -Raw|ConvertFrom-Json
+  if($after.edition -cne 'Community' -or $after.manager -cne $Manager){throw 'Installed ownership verification failed'}
+  [void][IO.Directory]::CreateDirectory($ControllerRoot)
+  @{owner='GK-CLI-Community/NSIS-v1';commandName=$CommandName;manager=$Manager;bin=$BinDirectory;repository=$after.repository;version=$after.version}|ConvertTo-Json|Set-Content -LiteralPath $recordPath -Encoding utf8
+ }catch{
+  if($before){& "$($before.repository)/install.ps1" -BinDirectory $BinDirectory -CommandName $CommandName -PathMode None -InstallationManager $(if($before.manager){$before.manager}else{'standalone'})}
+  [Environment]::SetEnvironmentVariable('Path',$oldPath,'User')
+  throw
+ }
+}catch{Write-Error $_;exit 1}

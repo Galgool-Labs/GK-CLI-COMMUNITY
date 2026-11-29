@@ -1,0 +1,35 @@
+#Requires -Version 7
+param([Parameter(Mandatory)][string]$Installer)
+$ErrorActionPreference='Stop'
+if(!$IsWindows){throw 'Native Windows package acceptance required'}
+$fixture=Join-Path ([IO.Path]::GetTempPath()) ('gk-exe-'+[guid]::NewGuid().ToString('N')+' שלום space')
+[void][IO.Directory]::CreateDirectory($fixture)
+$bin=Join-Path $fixture 'bin';$controller=Join-Path $fixture 'controller'
+$checks=0;$oldPath=[Environment]::GetEnvironmentVariable('Path','User')
+function Check($Name,$Ok){if(!$Ok){throw "FAIL $Name"};$script:checks++;Write-Host "PASS $Name"}
+function Run($File,$Arguments){
+ $s=[Diagnostics.ProcessStartInfo]::new($File);$s.UseShellExecute=$false
+ foreach($a in $Arguments){if($a.Contains('"')){throw 'Invalid Windows path'}}
+ # NSIS documents /D and _? as unquoted trailing parameters, including spaces.
+ $s.Arguments=(@($Arguments|Select-Object -SkipLast 1|ForEach-Object{'"'+$_+'"'}) -join ' ')+' '+$Arguments[-1]
+ $p=[Diagnostics.Process]::Start($s)
+ if(!$p.WaitForExit(120000)){$p.Kill($true);throw 'Installer timed out'}
+ $code=$p.ExitCode;$p.Dispose();return $code
+}
+try{
+ $args7=@('/S','/CommandName=gkc','/PathMode=None',"/BinDirectory=$bin","/D=$controller")
+ Check 'actual EXE silent install' ((Run $Installer $args7) -eq 0)
+ $m=Get-Content -LiteralPath "$bin/gkc.install.json" -Raw|ConvertFrom-Json
+ Check 'Community ownership' ($m.edition -eq 'Community' -and $m.manager -eq 'standalone')
+ & "$bin/gkc.ps1" version
+ Check 'native installed version command' ($LASTEXITCODE -eq 0)
+ Check 'idempotent actual EXE' ((Run $Installer $args7) -eq 0)
+ Check 'user PATH preserved by fixture' ([Environment]::GetEnvironmentVariable('Path','User') -ceq $oldPath)
+ # NSIS copies the uninstaller then exits its parent; _?= runs in-place for deterministic fixture waits.
+ Check 'actual EXE uninstall' ((Run "$controller/Uninstall.exe" @('/S',"_?=$controller")) -eq 0)
+ Check 'owned launcher removed' (!(Test-Path "$bin/gkc.install.json"))
+ Check 'release retained for rollback' (Test-Path -LiteralPath $m.repository)
+ Write-Host "PASS NSIS package checks: $checks"
+}finally{
+ if([IO.Path]::GetFullPath($fixture).StartsWith([IO.Path]::GetFullPath([IO.Path]::GetTempPath()))){Remove-Item -LiteralPath $fixture -Recurse -Force -ErrorAction SilentlyContinue}
+}
