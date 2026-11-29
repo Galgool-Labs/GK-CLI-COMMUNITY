@@ -1,4 +1,4 @@
-# GK-CLI Community 0.4.0-beta.4
+# GK-CLI Community 0.4.0-beta.5
 
 Galgool Labs — Your Gateway to the CLI Ecosystem.
 
@@ -12,4 +12,4 @@ Windows beta; clean-Windows, visual RTL and native Ubuntu acceptance remain VERI
 
 Publication remains gated on the exact repository, source and artifact digest. Do not treat this candidate as an already published release.
 
-Canonical Community repository and releases: https://github.com/Galgool-Labs/GK-CLI . Website: https://hummusvibes.com (deployment pending).
+Canonical Community repository and releases: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY . Website: https://hummusvibes.com (deployment pending).

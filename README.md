@@ -4,11 +4,11 @@
 
 Discover useful CLI tools, learn the next command and handle everyday developer tasks from one lightweight terminal menu. Free, local-first, Apache-2.0. No AI is needed for ordinary navigation.
 
-**0.4.0-beta.4 — Windows beta candidate.** Published by Galgool Labs. The beta.4 release is available only after the owner authorizes publication; this candidate does not announce an already published download.
+**0.4.0-beta.5 — Windows beta candidate.** Published by Galgool Labs. The beta.5 release is available only after the owner authorizes publication; this candidate does not announce an already published download.
 
 ## Download, install, use
 
-Obtain the standalone ZIP and its separately trusted SHA-256 from [Galgool Labs GitHub Releases](https://github.com/Galgool-Labs/GK-CLI/releases). Verify with `Get-FileHash`, extract, then open PowerShell in the extracted folder:
+Obtain the standalone ZIP and its separately trusted SHA-256 from [Galgool Labs GitHub Releases](https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases). Verify with `Get-FileHash`, extract, then open PowerShell in the extracted folder:
 
 ```powershell
 .\INSTALL.ps1 -Preview
@@ -70,4 +70,4 @@ Usage totals are partial observations, not billing, quota or complete provider a
 
 Copyright 2026 Gal Kricheli. Published under the Galgool Labs brand, not a separate incorporated entity. [Apache-2.0](LICENSE), [NOTICE](NOTICE), [third-party notices](THIRD-PARTY-NOTICES.md), [branding](TRADEMARK.md). Contact: krichelilawfirm@gmail.com.
 
-Repository: https://github.com/Galgool-Labs/GK-CLI . Website: https://hummusvibes.com (registered; website deployment pending). GitHub Releases is the canonical download channel.
+Repository: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY . Website: https://hummusvibes.com (registered; website deployment pending). GitHub Releases is the canonical download channel.

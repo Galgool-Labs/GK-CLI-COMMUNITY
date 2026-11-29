@@ -6,6 +6,6 @@ if($args.Count -and $args[0] -eq 'tools'){
     Invoke-GkUpdateCenter @($args | Select-Object -Skip 1)
     exit $script:Worst
 }
-Write-Host 'INFO Community packages: https://github.com/Galgool-Labs/GK-CLI/releases . Verify SHA-256, extract and run INSTALL.ps1; see INSTALLATION.md. No automatic download or update.'
+Write-Host 'INFO Community packages: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases . Verify SHA-256, extract and run INSTALL.ps1; see INSTALLATION.md. No automatic download or update.'
 if($args -contains 'apply'){exit 2}
 exit 0

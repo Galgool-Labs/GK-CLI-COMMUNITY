@@ -1,6 +1,6 @@
 # Galgool Labs launch kit — review drafts, not published
 
-Product: GK-CLI Community. Tagline: **Your Gateway to the CLI Ecosystem.** Free Windows beta, Apache-2.0. Galgool Labs is a publishing brand of Gal Kricheli, not an incorporated entity. Approved repository: https://github.com/Galgool-Labs/GK-CLI . Website: https://hummusvibes.com (deployment pending). No account creation, posting or campaign scheduling is authorized by this file.
+Product: GK-CLI Community. Tagline: **Your Gateway to the CLI Ecosystem.** Free Windows beta, Apache-2.0. Galgool Labs is a publishing brand of Gal Kricheli, not an incorporated entity. Approved repository: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY . Website: https://hummusvibes.com (deployment pending). No account creation, posting or campaign scheduling is authorized by this file.
 
 ## Repository metadata and short description
 
@@ -30,19 +30,19 @@ Maker comment: I built this to make everyday CLI tasks easier to discover and re
 
 ## LinkedIn draft
 
-I’m preparing GK-CLI Community under the Galgool Labs brand: a free Windows toolbox for discovering CLI tools and handling everyday developer tasks from one menu. It includes 40 catalog entries, six toolkits, terminal workspaces, diagnostics and saved HTML/JSON/Markdown reports. PowerShell 7 is required; AI agents and package managers are optional. No mandatory telemetry. After publication: download the verified beta, try the first-five-minutes guide and share sanitized installation feedback. https://github.com/Galgool-Labs/GK-CLI/releases
+I’m preparing GK-CLI Community under the Galgool Labs brand: a free Windows toolbox for discovering CLI tools and handling everyday developer tasks from one menu. It includes 40 catalog entries, six toolkits, terminal workspaces, diagnostics and saved HTML/JSON/Markdown reports. PowerShell 7 is required; AI agents and package managers are optional. No mandatory telemetry. After publication: download the verified beta, try the first-five-minutes guide and share sanitized installation feedback. https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases
 
 ## Reddit drafts — check community rules before submitting
 
-**r/PowerShell:** “I built a PowerShell 7 toolbox with numbered menus and standalone ZIP installation.” I’m the maintainer. The Windows beta shares implementations between direct commands and menus, preserves edition ownership during installation and keeps optional tools optional. I’d value feedback on installation instructions and error messages. No dependency installation is needed to try diagnostics. https://github.com/Galgool-Labs/GK-CLI
+**r/PowerShell:** “I built a PowerShell 7 toolbox with numbered menus and standalone ZIP installation.” I’m the maintainer. The Windows beta shares implementations between direct commands and menus, preserves edition ownership during installation and keeps optional tools optional. I’d value feedback on installation instructions and error messages. No dependency installation is needed to try diagnostics. https://github.com/Galgool-Labs/GK-CLI-COMMUNITY
 
-**r/commandline:** “GK-CLI Community: discover 40 optional tools and save local reports.” I’m the author. This Windows-first PowerShell toolbox combines a catalog, terminal workspaces and reporting. It does not replace the upstream tools, install every catalog entry, or claim complete AI usage accounting. Which discovery or navigation task would make it more useful? https://github.com/Galgool-Labs/GK-CLI
+**r/commandline:** “GK-CLI Community: discover 40 optional tools and save local reports.” I’m the author. This Windows-first PowerShell toolbox combines a catalog, terminal workspaces and reporting. It does not replace the upstream tools, install every catalog entry, or claim complete AI usage accounting. Which discovery or navigation task would make it more useful? https://github.com/Galgool-Labs/GK-CLI-COMMUNITY
 
 ## Show HN draft
 
 Title: Show HN: GK-CLI Community, a local-first Windows developer toolbox
 
-I built GK-CLI Community to make CLI tools easier to find and everyday tasks easier to repeat. The beta runs locally with PowerShell 7, offers numbered menus and direct commands, and can save offline reports. The ZIP installer requires no Git or account. There are 40 catalog entries but only one direct installation adapter. Usage reporting is partial; Linux acceptance is pending. Here is the runnable release and source: https://github.com/Galgool-Labs/GK-CLI/releases. I’m happy to discuss the design and limitations.
+I built GK-CLI Community to make CLI tools easier to find and everyday tasks easier to repeat. The beta runs locally with PowerShell 7, offers numbered menus and direct commands, and can save offline reports. The ZIP installer requires no Git or account. There are 40 catalog entries but only one direct installation adapter. Usage reporting is partial; Linux acceptance is pending. Here is the runnable release and source: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases. I’m happy to discuss the design and limitations.
 
 ## Primary Hebrew copy
 
@@ -50,7 +50,7 @@ I built GK-CLI Community to make CLI tools easier to find and everyday tasks eas
 
 ארגז כלים חינמי ל־Windows, תחת המותג Galgool Labs: קטלוג של 40 כלים, שש ערכות כלים, תפריטים ממוספרים, אבחון מערכת, סביבות מסוף ודוחות HTML, JSON ו־Markdown. נדרשת PowerShell 7. אין צורך ב־Git או בחשבון GitHub להתקנה מקובץ ZIP מאומת. כלים חיצוניים נשארים אופציונליים. התקנה ישירה מוגבלת כעת למתאם Windows Terminal שנבדק. אין טלמטריה מחייבת או העלאה אוטומטית. נתוני שימוש ב־AI חלקיים ואינם חיוב כספי או מכסת מנוי. זו גרסת בטא; תמיכה טבעית ב־Linux ותצוגת RTL עדיין לא אומתו.
 
-פוסט השקה מוצע: בניתי את GK-CLI Community כדי להקל על גילוי כלים וביצוע משימות יומיומיות משורת הפקודה. לאחר הפרסום, נסו את מדריך ההתחלה ושלחו משוב מסונן על ההתקנה ועל השימוש הראשון. אין לצרף סודות, נתיבים אישיים או תוכן שיחות. https://github.com/Galgool-Labs/GK-CLI/releases
+פוסט השקה מוצע: בניתי את GK-CLI Community כדי להקל על גילוי כלים וביצוע משימות יומיומיות משורת הפקודה. לאחר הפרסום, נסו את מדריך ההתחלה ושלחו משוב מסונן על ההתקנה ועל השימוש הראשון. אין לצרף סודות, נתיבים אישיים או תוכן שיחות. https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases
 
 ## Demo scripts and genuine screenshot checklist
 

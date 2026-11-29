@@ -15,3 +15,7 @@ Standalone Windows package and canonical Community export preparation.
 ## 0.4.0-beta.4
 
 Galgool Labs publishing identity and approved Community repository/release links; website deployment marked pending. Existing Apache-2.0, copyright, contacts, runtime capabilities and installation safeguards preserved. No automatic updater or new feature.
+
+## 0.4.0-beta.5
+
+Community repository renamed to Galgool-Labs/GK-CLI-COMMUNITY. Updated package-channel links, documentation and release metadata. No functional changes; beta.4 artifacts remain immutable and are superseded for publication.

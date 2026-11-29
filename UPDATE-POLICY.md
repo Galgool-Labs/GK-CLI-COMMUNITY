@@ -1,10 +1,10 @@
 # Update policy 
 
-0.4.0-beta.4 is a pre-1.0 Windows beta, not a stability promise. Each published
+0.4.0-beta.5 is a pre-1.0 Windows beta, not a stability promise. Each published
 version must identify immutable source and asset hashes. Changed artifact bytes
 require a new prerelease version; never replace an existing published ZIP silently.
 
-Canonical distribution channel: https://github.com/Galgool-Labs/GK-CLI/releases . No account is required to download published public assets. The Community update command displays package instructions; it does not check online or download software.
+Canonical distribution channel: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases . No account is required to download published public assets. The Community update command displays package instructions; it does not check online or download software.
 Even after publication, update using the explicit checksum-verified package workflow
 in INSTALLATION.md. There is no background checker or self-installing updater.
 
