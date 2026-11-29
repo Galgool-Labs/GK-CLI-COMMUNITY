@@ -13,6 +13,9 @@ try{
  $major=& $runtime.Source -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.Major'
  if($LASTEXITCODE -or "$major" -notmatch '^\d+$' -or [int]$major -lt 7){throw 'PowerShell 7 or later is required'}
  # The PS7 worker uses ArgumentList, literal paths and the shared transactional installer.
- & $runtime.Source -NoProfile -NonInteractive -File (Join-Path $PSScriptRoot 'controller.ps1') -Action $Action -ControllerRoot $ControllerRoot -Package $Package -CommandName $CommandName -Manager $Manager -BinDirectory $BinDirectory -PathMode $PathMode
+ $worker=@('-NoProfile','-NonInteractive','-File',(Join-Path $PSScriptRoot 'controller.ps1'),'-Action',$Action,'-ControllerRoot',$ControllerRoot,'-CommandName',$CommandName,'-Manager',$Manager,'-BinDirectory',$BinDirectory,'-PathMode',$PathMode)
+ # Windows PowerShell drops empty native arguments: omit the unused package on uninstall.
+ if($Package){$worker+=@('-Package',$Package)}
+ & $runtime.Source @worker
  if($LASTEXITCODE){exit $LASTEXITCODE}
 }catch{Write-Error $_;exit 1}
