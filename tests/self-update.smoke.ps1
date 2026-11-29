@@ -48,3 +48,4 @@ try{
  $env:PATH=$pathBefore;$env:GKC_STATE_HOME=$stateBefore
  if([IO.Path]::GetFullPath($fixture).StartsWith([IO.Path]::GetFullPath([IO.Path]::GetTempPath()))){Remove-Item -LiteralPath $fixture -Recurse -Force}
 }
+exit 0
