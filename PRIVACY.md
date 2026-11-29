@@ -16,6 +16,8 @@ Local features require no account and implement no telemetry. No automatic uploa
 
 Do not share reports without checking private repository names, paths and installed software. Session hashes are pseudonyms, not guaranteed anonymization. Numeric exports can still reveal activity patterns. Exporting/sharing them is optional. No cross-machine usage aggregation is implemented.
 
+Benchmark files use a deterministic truncated SHA-256 machine-name pseudonym by default, or an explicitly configured local label. This is not a random anonymous identifier: known hostnames can be guessed and repeated labels correlated. Local diagnostic console output may still display the actual machine name. Review benchmark files before sharing.
+
 Raw session JSON is read transiently only because provider usage is embedded in it; it is not collected into a separate store. Malformed/unsupported usage produces UNKNOWN. Default local source retention remains controlled by the provider and user. Delete optional exports/backups yourself according to your own retention policy.
 
 Publisher: Gal Kricheli, using the Galgool Labs publishing brand. Privacy contact: krichelilawfirm@gmail.com. Voluntary support emails and issue submissions are processed to respond and maintain the project by the selected email/GitHub service; minimize identifying data. There is no automatic upload of local reports. No compliance certification is claimed. Contact the publisher about deletion of voluntary submissions; third-party retention and legal obligations may apply. Any future telemetry requires separate transparent opt-in review.

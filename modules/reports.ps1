@@ -1,6 +1,13 @@
 # One capture, multiple offline renderers. No renderer executes captured content.
 function Get-GkReportKey([string]$Text){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Text))).Substring(0,12).ToLowerInvariant()}
-function Get-GkReportNumber($Value){if($null -eq $Value -or $Value -is [bool]){return $null};$n=0.0;if([double]::TryParse([string]$Value,[ref]$n) -and ![double]::IsNaN($n) -and ![double]::IsInfinity($n) -and $n -ge 0){return $n};return $null}
+function Get-GkReportNumber($Value){
+    if($null -eq $Value -or $Value -is [bool]){return $null}
+    [decimal]$n=0
+    $text=[Convert]::ToString($Value,[Globalization.CultureInfo]::InvariantCulture)
+    if(![decimal]::TryParse($text,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$n) -or $n -lt 0){return $null}
+    if($n -eq [decimal]::Truncate($n) -and $n -le [long]::MaxValue){return [long]$n}
+    return $n
+}
 function ConvertTo-GkReportData([string]$Module,$Data,[string]$Privacy='SANITIZED'){
     switch($Module){
         'system' {return [ordered]@{platform=$Data.platform;powerShell=$Data.powerShell;architecture=$Data.architecture;driveCount=$Data.driveCount;freeBytes=$Data.freeBytes;usedBytes=$Data.usedBytes}}
@@ -21,7 +28,7 @@ function ConvertTo-GkReportData([string]$Module,$Data,[string]$Privacy='SANITIZE
                 $rows=@($p.rows);$totals=@{}
                 foreach($field in @('inputTokens','outputTokens','cacheReadTokens','cacheWriteTokens','reasoningTokens')){
                     $values=@($rows | Where-Object {$null -ne $_.$field} | ForEach-Object {$_.$field})
-                    $totals[$field]=if($values.Count){($values|Measure-Object -Sum).Sum}else{$null}
+                    $totals[$field]=if($values.Count){Get-GkIntegerSum $values}else{$null}
                 }
                 $r=[ordered]@{provider=$p.provider;status=$p.status;coverage=$p.coverage;observedRecords=$rows.Count;totals=$totals;actualCharges=$null;quota=$null}
                 if($Privacy -ne 'AGGREGATE'){$r.rows=@(foreach($x in $rows){@{session=$x.session;date=$x.date;model=$x.model;inputTokens=$x.inputTokens;outputTokens=$x.outputTokens;cacheReadTokens=$x.cacheReadTokens;cacheWriteTokens=$x.cacheWriteTokens;reasoningTokens=$x.reasoningTokens}})}
@@ -45,8 +52,9 @@ function Set-GkContextReport([string]$Module,$Data,[string]$Status='OK',[string]
     $script:GkLastReport=New-GkSnapshot ([ordered]@{$Module=@{status=$Status;source=$Source;coverage=$Coverage;data=$Data}})
 }
 function Get-GkSystemReport {
-    $drives=@(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | Where-Object {$null -ne $_.Free})
-    [pscustomobject]@{platform=(Get-GkPlatform);powerShell=$PSVersionTable.PSVersion.ToString();architecture=[Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString();driveCount=$(if($drives.Count){$drives.Count}else{$null});freeBytes=$(if($drives.Count){($drives.Free|Measure-Object -Sum).Sum}else{$null});usedBytes=$(if($drives.Count){($drives.Used|Measure-Object -Sum).Sum}else{$null})}
+    # The built-in Temp: drive aliases an existing volume; counting it would double free/used bytes.
+    $drives=@(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | Where-Object {$null -ne $_.Free -and $_.Name -ne 'Temp'})
+    [pscustomobject]@{platform=(Get-GkPlatform);powerShell=$PSVersionTable.PSVersion.ToString();architecture=[Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString();driveCount=$(if($drives.Count){$drives.Count}else{$null});freeBytes=$(if($drives.Count){Get-GkIntegerSum $drives.Free}else{$null});usedBytes=$(if($drives.Count){Get-GkIntegerSum $drives.Used}else{$null})}
 }
 function Get-GkSnapshot([string[]]$Names=@('system'),[string]$Privacy='SANITIZED',[string]$Repository='',[string]$Receipt=''){
     $modules=[ordered]@{}
@@ -135,8 +143,9 @@ function Invoke-GkReports([string[]]$Words){
                     if($Value -is [array]){return ,@($Value|ForEach-Object {Convert-GkImportedNumbers $_})}
                     Get-GkReportNumber $Value
                 }
+                # ConvertFrom-Json may yield DateTime; never re-parse it through the current culture (day/month swap).
                 $modules=[ordered]@{};foreach($name in $r.modules.Keys){$modules[$name]=@{status='UNKNOWN';source='manual numeric import';coverage='Imported claims; not independently verified';data=(Convert-GkImportedNumbers $r.modules[$name].data)}}
-                $safe=[pscustomobject]@{schemaVersion=1;capturedAt=([datetimeoffset]::Parse($r.capturedAt)).ToString('o');timezone='UNKNOWN';productVersion='UNKNOWN';edition=(Get-GkEdition);privacyProfile='AGGREGATE';modules=$modules;limitations=@('Imported numeric evidence only. Text/identifiers removed. Values not independently verified.')}
+                $safe=[pscustomobject]@{schemaVersion=1;capturedAt=$(if($r.capturedAt -is [datetimeoffset]){$r.capturedAt}elseif($r.capturedAt -is [datetime]){[datetimeoffset]$r.capturedAt}else{[datetimeoffset]::Parse([string]$r.capturedAt,[Globalization.CultureInfo]::InvariantCulture)}).ToString('o');timezone='UNKNOWN';productVersion='UNKNOWN';edition=(Get-GkEdition);privacyProfile='AGGREGATE';modules=$modules;limitations=@('Imported numeric evidence only. Text/identifiers removed. Values not independently verified.')}
                 Save-GkSnapshot $safe | Format-List|Out-String|Write-Host
             }
             default {throw 'Use reports capture|save|history|compare|import. Export by manually copying saved files.'}

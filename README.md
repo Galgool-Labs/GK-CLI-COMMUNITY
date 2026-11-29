@@ -4,7 +4,7 @@
 
 Discover useful CLI tools, learn the next command and handle everyday developer tasks from one lightweight terminal menu. Free, local-first, Apache-2.0. No AI is needed for ordinary navigation.
 
-**0.4.0-beta.5 — Windows beta candidate.** Published by Galgool Labs. The beta.5 release is available only after the owner authorizes publication; this candidate does not announce an already published download.
+**0.4.0-beta.6 — Windows and Ubuntu 22.04 x64 beta candidate.** Published by Galgool Labs. Publication is subject to final candidate acceptance and owner approval; this candidate does not announce an already published download.
 
 ## Download, install, use
 
@@ -64,7 +64,7 @@ Genuine interactive screenshots are pending owner capture. [Launch kit](LAUNCH-K
 
 No mandatory telemetry or automatic uploads. Explicit package-manager actions, GitHub inspection, documentation opening and third-party launches may contact external services; inventory tools may maintain caches. [Privacy/data flows](PRIVACY.md). Reports persist locally until removed; pseudonyms do not guarantee anonymity.
 
-Usage totals are partial observations, not billing, quota or complete provider accounting. GitHub coverage depends on permissions and scan limits. Backup/move and cleanup commands have real side effects: review destinations and confirmations. Windows/PowerShell 7 is the supported beta platform. Native Ubuntu, visual RTL and fresh clean-Windows acceptance remain VERIFY. ZIPs are unsigned; trusted checksums detect changes but do not independently establish publisher identity.
+Usage totals are partial observations, not billing, quota or complete provider accounting. GitHub coverage depends on permissions and scan limits. Backup/move and cleanup commands have real side effects: review destinations and confirmations. Windows and Ubuntu 22.04 x64 are beta targets, subject to final candidate verification. Linux package inventory is read-only; Windows-specific features are unavailable. Full Linux AI benchmarking, authenticated GitHub inspection on Linux, other Linux distributions, macOS, visual RTL and fresh clean-Windows acceptance remain VERIFY. ZIPs are unsigned; trusted checksums detect changes but do not independently establish publisher identity. See [platform evidence](PLATFORM-MATRIX.md).
 
 [Troubleshooting](TROUBLESHOOTING.md) · [Platform matrix](PLATFORM-MATRIX.md) · [Security reporting](SECURITY.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
 

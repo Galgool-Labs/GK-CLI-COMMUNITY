@@ -8,6 +8,36 @@ function Get-GkPlatform {
     return 'unsupported'
 }
 
+# Local display name on every platform (COMPUTERNAME is Windows-only).
+function Get-GkIntegerSum([object[]]$Values) {
+    # Measure-Object sums through Double, which silently rounds valid Int64 counters above 2^53.
+    [decimal]$total=0
+    foreach($value in $Values){
+        if($null -eq $value){continue}
+        [decimal]$number=$value
+        if($number -lt 0 -or $number -ne [decimal]::Truncate($number) -or $number -gt [long]::MaxValue -or $total -gt ([decimal][long]::MaxValue-$number)){throw 'Integer total is invalid or exceeds Int64 range'}
+        $total+=$number
+    }
+    return [long]$total
+}
+function Get-GkMachineName {
+    $name = [Environment]::MachineName
+    if (-not $name) { $name = [string]$env:COMPUTERNAME }
+    if ($name) { return $name }
+    return 'UNKNOWN'
+}
+
+# Persisted artifacts carry a stable pseudonym, never the host name, unless a reviewed label is configured.
+function Get-GkMachineLabel {
+    $label = Get-GkEnvironment 'MACHINE_LABEL'
+    if ($label) {
+        if ($label -cnotmatch '^[A-Za-z0-9_-]{1,24}$') { throw 'Machine label must be 1-24 letters, digits, _ or -' }
+        return $label
+    }
+    $bytes = [Text.Encoding]::UTF8.GetBytes((Get-GkMachineName).ToLowerInvariant())
+    'machine-' + [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).Substring(0, 12).ToLowerInvariant()
+}
+
 function Get-GkConfigRoot {
     $override=Get-GkEnvironment 'CONFIG_HOME'
     if ($override) { return $override }

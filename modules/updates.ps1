@@ -16,6 +16,86 @@ function Get-GkAppxInventory {
         return [pscustomobject]@{status='OK';packages=$items}
     }catch{return [pscustomobject]@{status='UNKNOWN';packages=@()}}
 }
+# Running-process guard. On Linux, name lookups can see full command lines (e.g. chrome), so kernel comm names are also compared.
+function Get-GkProcessCommNames {
+    if (!$IsLinux) { return }
+    foreach ($dir in [IO.Directory]::EnumerateDirectories('/proc')) {
+        if ((Split-Path $dir -Leaf) -notmatch '^\d+$') { continue }
+        try { [IO.File]::ReadAllText("$dir/comm").Trim() } catch {}
+    }
+}
+function Test-GkProcessActive([string[]]$Names) {
+    if (@(Get-Process -Name $Names -ErrorAction SilentlyContinue).Count) { return $true }
+    return [bool](@(Get-GkProcessCommNames) | Where-Object { $_ -in $Names } | Select-Object -First 1)
+}
+# Read-only package-manager queries. Bounded, no shell, no elevation, no refresh or network.
+function Invoke-GkReadOnlyTool([string]$Name,[string[]]$Arguments,[int]$TimeoutMs=15000){
+    $c=Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue|Select-Object -First 1
+    if(!$c){return $null}
+    $psi=[Diagnostics.ProcessStartInfo]::new($c.Source);foreach($a in $Arguments){$psi.ArgumentList.Add($a)}
+    $psi.UseShellExecute=$false;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true;$psi.Environment['LC_ALL']='C'
+    try{
+        $p=[Diagnostics.Process]::Start($psi);$out=$p.StandardOutput.ReadToEndAsync();$null=$p.StandardError.ReadToEndAsync()
+        if(!$p.WaitForExit($TimeoutMs)){$p.Kill($true);return $null}
+        if($p.ExitCode -ne 0){return $null}
+        return $out.Result
+    }catch{return $null}finally{if($p){$p.Dispose()}}
+}
+# 1:2.34.1-1ubuntu1.11 -> 2.34.1. Raw package versions are kept separately.
+function Get-GkUpstreamVersion([string]$Version){if($Version -match '^(?:\d+:)?(\d+(?:\.\d+)+)'){return $Matches[1]};return 'UNKNOWN'}
+function Get-GkLinuxPackageOwner([string]$Path){
+    if(!$IsLinux -or !$Path){return $null}
+    $real=$Path;try{$t=[IO.FileInfo]::new($Path).ResolveLinkTarget($true);if($t){$real=$t.FullName}}catch{}
+    if($Path.StartsWith('/snap/bin/') -or $real.StartsWith('/snap/')){
+        $name=if($Path.StartsWith('/snap/bin/')){([IO.Path]::GetFileName($Path) -split '\.')[0]}else{($real -split '/')[2]}
+        $list=Invoke-GkReadOnlyTool snap @('list',$name)
+        if($list -and $list -match "(?m)^$([regex]::Escape($name))\s+(\S+)"){return [pscustomobject]@{manager='snap';package=$name;rawVersion=$Matches[1];version=(Get-GkUpstreamVersion $Matches[1])}}
+        return $null
+    }
+    # usrmerge: dpkg may record /bin/x while the command resolves to /usr/bin/x.
+    foreach($candidate in @($real,$Path,($real -replace '^/usr/','/')) | Select-Object -Unique){
+        $owner=Invoke-GkReadOnlyTool dpkg-query @('-S','--',$candidate) 5000
+        if($owner -and $owner -match '(?m)^([a-z0-9][a-z0-9+.-]+)(?::[a-z0-9-]+)?: '){
+            $package=$Matches[1]
+            $raw=(Invoke-GkReadOnlyTool dpkg-query @('-W','-f=${Version}',$package) 5000)
+            if($raw){return [pscustomobject]@{manager='apt';package=$package;rawVersion=$raw.Trim();version=(Get-GkUpstreamVersion $raw.Trim())}}
+        }
+    }
+    return $null
+}
+function Get-GkLinuxPackageInventory {
+    $r=[ordered]@{schemaVersion=1;platform=(Get-GkPlatformName);managers=@()}
+    if(!$IsLinux){return [pscustomobject]$r}
+    if(Get-Command dpkg-query -CommandType Application -ErrorAction SilentlyContinue){
+        $installed=Invoke-GkReadOnlyTool dpkg-query @('-W','-f=${db:Status-Abbrev}\n') 30000
+        $count=if($installed){@($installed -split "`n" | Where-Object {$_ -like 'ii*'}).Count}else{$null}
+        $upgradable=$null
+        if(Get-Command apt -CommandType Application -ErrorAction SilentlyContinue){$u=Invoke-GkReadOnlyTool apt @('list','--upgradable') 30000;if($null -ne $u){$upgradable=@($u -split "`n" | Where-Object {$_ -match '^\S+/\S+ '}).Count}}
+        $stamp=@('/var/lib/apt/periodic/update-success-stamp','/var/cache/apt/pkgcache.bin')|Where-Object {Test-Path -LiteralPath $_}|Select-Object -First 1
+        $age=if($stamp){[int]([datetime]::UtcNow-(Get-Item -LiteralPath $stamp).LastWriteTimeUtc).TotalHours}else{$null}
+        $r.managers+=[pscustomobject]@{manager='apt';installed=$count;upgradable=$upgradable;cacheAgeHours=$age;note='Upgradable count comes from the local apt cache; GK never runs apt update or upgrade.'}
+    }
+    if(Get-Command snap -CommandType Application -ErrorAction SilentlyContinue){
+        $list=Invoke-GkReadOnlyTool snap @('list')
+        $r.managers+=[pscustomobject]@{manager='snap';installed=$(if($list){[math]::Max(0,@($list.Trim() -split "`n").Count-1)}else{$null});upgradable=$null;cacheAgeHours=$null;note='Refresh availability needs the Snap Store; not queried.'}
+    }
+    if(Get-Command flatpak -CommandType Application -ErrorAction SilentlyContinue){
+        $list=Invoke-GkReadOnlyTool flatpak @('list','--columns=application')
+        $r.managers+=[pscustomobject]@{manager='flatpak';installed=$(if($null -ne $list){@($list.Trim() -split "`n" | Where-Object {$_}).Count}else{$null});upgradable=$null;cacheAgeHours=$null;note='Remote updates not queried.'}
+    }
+    return [pscustomobject]$r
+}
+function Get-GkPlatformName{if($IsWindows){'windows'}elseif($IsLinux){'linux'}else{'unsupported'}}
+function Invoke-GkPackageInventory([string[]]$Words){
+    if(@($Words|Where-Object {$_ -ne '--json'}).Count){Say FAIL 'Usage: gk update packages [--json]';$script:Worst=64;return}
+    if(!$IsLinux){Say 'N/A' 'System package inventory covers Linux apt/dpkg, snap and flatpak. On Windows use: update tools';if($script:Worst -eq 0){$script:Worst=2};return}
+    $inv=Get-GkLinuxPackageInventory
+    if($Words -contains '--json'){$inv|ConvertTo-Json -Depth 5|ForEach-Object {[Console]::WriteLine($_)};return}
+    if(!$inv.managers.Count){Say UNKNOWN 'No supported system package manager found (apt/dpkg, snap, flatpak).';return}
+    $inv.managers|Format-Table manager,installed,upgradable,cacheAgeHours -AutoSize|Out-String|Write-Host
+    foreach($m in $inv.managers){Say $(if($null -eq $m.installed){'UNKNOWN'}else{'INFO'}) "$($m.manager): $($m.note)"}
+    Say INFO 'Read-only inventory. Install or upgrade system packages with your package manager; GK does not automate it.'
+}
 function Get-GkToolDefinitions {
     @(
         @{id='claude';command='claude';package='@anthropic-ai/claude-code';winget='Anthropic.ClaudeCode';process=@('claude','node')},
@@ -79,11 +159,15 @@ function Get-GkUpdateInventory([switch]$Online){
                 }elseif($Online){$note='No parseable offered update in this scan; available version UNKNOWN (not proof of latest).'}
             }
         }
+        if($IsLinux -and $method -eq 'UNKNOWN' -and $v -ne 'N/A'){
+            $owner=Get-GkLinuxPackageOwner (Get-Command $d.command -CommandType Application -ErrorAction SilentlyContinue|Select-Object -First 1).Source
+            if($owner){$method=$owner.manager;$note="System package $($owner.package) $($owner.rawVersion). Update with $($owner.manager); GK does not automate system packages.";$action=@()}
+        }
         if($d.id -eq 'codex' -and $method -eq 'UNKNOWN' -and $v -ne 'N/A'){$method='standalone/unknown';$note='Standalone or other installation detected. Update via its original verified release source; no npm migration.'}
         if($d.id -eq 'terminal' -and !$Online -and $v -notin @('N/A','UNKNOWN')){$method='msix';$note='Current-user MSIX detected. Store/WinGet origin UNKNOWN until an explicit scan.'}
         if(!$Online -and $method -eq 'UNKNOWN' -and $v -ne 'N/A'){$note='Local version observed; package ownership/available update UNKNOWN. Use --scan for an explicit source query.'}
         if($d.id -in @('node','npm','pwsh')){$action=@();$note='Runtime update deferred: preserve major version/channel and active sessions.'}
-        $active=@(Get-Process -Name $d.process -ErrorAction SilentlyContinue).Count -gt 0
+        $active=Test-GkProcessActive $d.process
         if($active -and $action.Count){$status='SKIP';$note='Active process detected. Close it yourself, then rescan.';$action=@()}
         [pscustomobject]@{tool=$d.id;installed=$v;available=$available;method=$method;status=$status;executable=$exe;arguments=$action;processes=$d.process;note=$note}
     }
@@ -121,7 +205,7 @@ function Invoke-GkUpdateCenter([string[]]$Words){
     if((Read-Host 'Selected updates change installed software and contact package sources. Type UPDATE to confirm this batch') -cne 'UPDATE'){Say SKIP 'Cancelled';return}
     $results=@()
     foreach($r in $selected){
-        if(@(Get-Process -Name $r.processes -ErrorAction SilentlyContinue).Count){Say SKIP "$($r.tool): active process; deferred.";continue}
+        if(Test-GkProcessActive $r.processes){Say SKIP "$($r.tool): active process; deferred.";continue}
         $d=Get-GkToolDefinitions | Where-Object id -eq $r.tool
         $before=Get-GkToolVersion $d.command
         $a=$r.arguments;& $r.executable @a

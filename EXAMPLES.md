@@ -12,6 +12,7 @@ Examples are generated from the command registry. Read risk and side effects in 
 - `gk update apply`
 - `gk update tools`
 - `gk update tools --scan --apply`
+- `gk update packages`
 - `gk tempfiles`
 - `gk tempfiles clean --dry-run`
 - `gk terminal`

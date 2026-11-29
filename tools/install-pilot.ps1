@@ -28,6 +28,8 @@ if(!$InstallRoot){$InstallRoot=Join-Path $HOME $(if($Edition -eq 'Community'){'.
 $destination=Join-Path $InstallRoot $ExpectedSourceSHA.Substring(0,12)
 $existing=Get-Command $command -ErrorAction SilentlyContinue | Select-Object -First 1
 Write-Host "$Edition $($manifest.version); platform $(if($IsWindows){'Windows'}else{'Linux [VERIFY]'}); command $command; existing launcher: $([bool]$existing)"
+# Fail before extraction: the Unix launcher step requires explicit execute-bit consent.
+if($IsLinux -and !$MakeExecutable -and !$WhatIfPreference){throw 'Pass -MakeExecutable to explicitly authorize the launcher execute bit (INSTALL.ps1 -MakeExecutable); no changes made'}
 # Verify every zip member before extraction, including traversal, duplicate and symlink refusal.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=[IO.Compression.ZipFile]::OpenRead($archive)

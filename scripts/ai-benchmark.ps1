@@ -69,15 +69,35 @@ function Invoke-GkAiApi([string]$Method, [string]$Path, $Body = $null) {
     }
     return Invoke-RestMethod -Uri $uri -Method $Method -NoProxy -TimeoutSec 15
 }
+# Machine metadata uses the privacy-preserving label; the host name is never written to benchmark files.
+. (Join-Path (Split-Path $PSScriptRoot) 'modules/foundation.ps1')
 function Get-GkAiHardware {
-    $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
-    $cpu = Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1
+    if ($IsWindows) {
+        $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+        $cpu = Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1
+        return [pscustomobject]@{
+            machine = Get-GkMachineLabel
+            processor = [string]$cpu.Name
+            physical_cores = [int]$cpu.NumberOfCores
+            logical_processors = [int]$cpu.NumberOfLogicalProcessors
+            installed_ram_gib = [math]::Round(([double]$cs.TotalPhysicalMemory / 1GB), 2)
+        }
+    }
+    if (!$IsLinux) { throw 'hardware detection unsupported on this platform' }
+    # Kernel-reported values; no root, DMI or GPU queries.
+    $model = $null; $cores = [Collections.Generic.HashSet[string]]::new(); $physical = '0'
+    foreach ($line in [IO.File]::ReadLines('/proc/cpuinfo')) {
+        if (!$model -and $line -match '^model name\s*:\s*(.+)$') { $model = $Matches[1].Trim() }
+        elseif ($line -match '^physical id\s*:\s*(\d+)') { $physical = $Matches[1] }
+        elseif ($line -match '^core id\s*:\s*(\d+)') { [void]$cores.Add("$physical/$($Matches[1])") }
+    }
+    $memory = ([IO.File]::ReadLines('/proc/meminfo') | Where-Object { $_ -match '^MemTotal:\s+(\d+) kB$' } | Select-Object -First 1) -replace '\D', ''
     [pscustomobject]@{
-        machine = [string]$env:COMPUTERNAME
-        processor = [string]$cpu.Name
-        physical_cores = [int]$cpu.NumberOfCores
-        logical_processors = [int]$cpu.NumberOfLogicalProcessors
-        installed_ram_gib = [math]::Round(([double]$cs.TotalPhysicalMemory / 1GB), 2)
+        machine = Get-GkMachineLabel
+        processor = if ($model) { $model } else { 'UNKNOWN' }
+        physical_cores = if ($cores.Count) { $cores.Count } else { $null }
+        logical_processors = [Environment]::ProcessorCount
+        installed_ram_gib = if ($memory) { [math]::Round(([double]$memory * 1KB / 1GB), 2) } else { $null }
     }
 }
 function Invoke-GkAiBenchmark([string[]]$CliArgs) {
@@ -88,7 +108,7 @@ function Invoke-GkAiBenchmark([string[]]$CliArgs) {
         return 64
     }
     Write-Host 'GK AI BENCHMARK — local Ollama only'
-    Write-Host ('Machine: ' + $env:COMPUTERNAME)
+    Write-Host ('Machine: ' + (Get-GkMachineName) + ' (files record ' + (Get-GkMachineLabel) + ')')
     Write-Host ('Model: ' + $opts.Model)
     Write-Host ('Run count: ' + $opts.Runs + ' (plus one unscored warm-up)')
     Write-Host 'Options: temperature=0, seed=42, context=2048, max_output_tokens=96'
@@ -145,11 +165,10 @@ function Invoke-GkAiBenchmark([string[]]$CliArgs) {
             caveat = 'Generation benchmark only; not an evaluation of model quality or distributed training. VRAM figure is allocation reported by Ollama, not GPU utilization.'
         }
         . (Join-Path (Split-Path $PSScriptRoot) 'modules/edition.ps1')
-        $root = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { $HOME }
-        $outDir = Join-Path $root ("$(Get-GkEditionName)/benchmarks")
+        $outDir = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA ("$(Get-GkEditionName)/benchmarks") } else { Join-Path (Get-GkStateRoot) 'benchmarks' }
         New-Item -ItemType Directory -Path $outDir -Force | Out-Null
         $stamp = [datetime]::UtcNow.ToString('yyyyMMddTHHmmssZ')
-        $safeComputer = ($env:COMPUTERNAME -replace '[^a-zA-Z0-9_-]', '_')
+        $safeComputer = Get-GkMachineLabel
         $suffix = [guid]::NewGuid().ToString('N').Substring(0,8)
         $basename = $safeComputer + '-' + $stamp + '-' + $suffix
         $jsonFile = Join-Path $outDir ($basename + '.json')

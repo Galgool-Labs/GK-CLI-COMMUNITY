@@ -48,7 +48,7 @@ function Show-GkMenu {
             Write-Host "`n$(Get-GkText "group$choice")"
             for($i=0;$i -lt $entries.Count;$i++){
                 $e=$entries[$i]; $label=if((Get-GkLanguage) -eq 'he' -and $e.he){$e.he}else{$e.purpose}
-                $unavailable=if($e.platform -eq 'Windows' -and !$IsWindows){' [N/A]'}else{''}
+                $unavailable=if(($e.platform -eq 'Windows' -and !$IsWindows) -or ($e.platform -eq 'Linux' -and !$IsLinux)){' [N/A]'}else{''}
                 Write-Host "$($i+1). $label$unavailable"
             }
             Write-Host "b. $(Get-GkText 'back') | 0. $(Get-GkText 'exit') | ?. $(Get-GkText 'help') | s. Save Report"
@@ -62,6 +62,7 @@ function Show-GkMenu {
             $e=$entries[$n-1]
             Write-Host "$(Get-GkCommandName) $($e.menu -join ' ')"
             if($e.platform -eq 'Windows' -and !$IsWindows){Say 'N/A' 'Requires Windows. Choose another operation.';continue}
+            if($e.platform -eq 'Linux' -and !$IsLinux){Say 'N/A' 'Requires Linux. Choose another operation.';continue}
             if($e.command -in @('tools search','tools details','tools toolkit','tools doctor','tools install')){
                 $value=Read-Host $(if($e.command -eq 'tools search'){'Tool name, capability or goal'}elseif($e.command -eq 'tools toolkit'){'Toolkit ID (tools toolkits lists names)'}elseif($e.command -eq 'tools install'){'Tool IDs, comma-separated; a verified plan will be shown'}else{'Tool ID'})
                 if($value){

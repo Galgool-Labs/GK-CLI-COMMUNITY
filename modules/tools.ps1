@@ -44,6 +44,8 @@ function Get-GkToolInventory([string]$Query='',[string]$Category='',[string]$Too
         $version='UNKNOWN';$method='UNKNOWN';$installed=if($found){'PRESENT'}elseif(!$t.detectCommand){'UNKNOWN'}else{'MISSING'}
         # File metadata is read without launching the detected program.
         if($found -and $IsWindows){try{$v=[Diagnostics.FileVersionInfo]::GetVersionInfo($found.Source).ProductVersion;if($v -match '^(\d+\.\d+\.\d+(?:\.\d+)?)'){$version=$Matches[1]}}catch{}}
+        # Linux: version from the owning apt/snap package database, still without launching the program.
+        if($found -and $IsLinux){$owner=Get-GkLinuxPackageOwner $found.Source;if($owner -and $owner.version -ne 'UNKNOWN'){$version=$owner.version;$method=$owner.manager}}
         if($Probe -and $t.id -in @('git','gh','codex','claude','terminal','ollama')){
             $r=$observed | Where-Object tool -eq $t.id | Select-Object -First 1
             if($r){$version=$r.installed;$method=$r.method;if($version -notin @('N/A','UNKNOWN')){$installed='PRESENT'}}

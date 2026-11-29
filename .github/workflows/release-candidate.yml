@@ -1,4 +1,4 @@
-name: Community Windows candidate
+name: Community Windows and Ubuntu candidate
 on:
   pull_request:
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
       - name: Existing public regression suites
         shell: pwsh
         run: |
-          foreach ($test in @('product','installation','workspace','updates-center','mlp','tool-install','github-mlp')) {
+          foreach ($test in @('product','installation','workspace','updates-center','mlp','tool-install','github-mlp','numeric')) {
             & "./tests/$test.smoke.ps1"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
@@ -36,3 +36,23 @@ jobs:
             ${{ runner.temp }}/community-build/release-receipt.json
           if-no-files-found: error
           retention-days: 14
+  verify-linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Native Linux installer and regression suites
+        shell: pwsh
+        run: |
+          foreach ($test in @('linux','product','workspace','updates-center','mlp','github-mlp','numeric')) {
+            & "./tests/$test.smoke.ps1"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Build and install the offline package on Linux
+        shell: pwsh
+        run: |
+          ./tools/build-community-release.ps1 -Destination "$env:RUNNER_TEMP/community-build"
+          ./tests/standalone-linux.smoke.ps1 -Package "$env:RUNNER_TEMP/community-build/package"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

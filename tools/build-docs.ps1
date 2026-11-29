@@ -10,17 +10,18 @@ function Add([string]$Command,[int]$Group,[string]$Purpose,[string]$Syntax,[stri
 Add 'doctor' 1 'Check local health' 'doctor' -Menu 'doctor' -He 'בדיקת תקינות מקומית'
 Add 'version' 1 'Show installed version' 'version' -Menu 'version' -He 'גרסה מותקנת'
 Add 'disk' 1 'Check free disk space' 'disk' -Menu 'disk' -He 'שטח פנוי בדיסק'
-Add 'memory' 1 'Inspect physical memory' 'memory [--details]' -Platform Windows -Menu 'memory' -He 'זיכרון המחשב'
-Add 'processes' 1 'Show process resource use' 'processes' -Platform Windows -Menu 'processes' -He 'תהליכים ומשאבים'
+Add 'memory' 1 'Inspect physical memory' 'memory [--details]' -Platform 'Windows/Linux' -Effects 'Read-only; Linux reads /proc/meminfo and never reads module inventory (requires root)' -Menu 'memory' -He 'זיכרון המחשב'
+Add 'processes' 1 'Show process resource use' 'processes' -Platform 'Windows/Linux' -Menu 'processes' -He 'תהליכים ומשאבים'
 Add 'setup machine' 1 'Read-only machine preflight' 'setup machine'
 Add 'update' 2 'Check repository release state' 'update [check]' NETWORK Windows 'Contacts configured Git origin; no installation' -Menu 'update' -He 'בדיקת גרסת התוכנה'
 Add 'update apply' 2 'Update clean internal main' 'update apply' 'NETWORK,WRITE' Windows 'Explicit fast-forward only; release candidates use pinned reinstall'
 Add 'update tools' 2 'Inspect developer tools' 'update tools [--scan] [--json] [--select ID,ID --apply]' 'READ,NETWORK,WRITE' 'Windows/Linux' 'Default inventory; --scan contacts package sources; --apply previews selected pinned same-major updates and requires interactive UPDATE confirmation. Active tools deferred.' -Menu 'update tools' -He 'כלי פיתוח ועדכונים'
 Add 'update tools --scan --apply' 2 'Select and preview tool updates' 'update tools --scan --apply' 'NETWORK,WRITE' 'Windows/Linux' 'Interactive selection and one confirmation; nothing automatic' -Menu 'update tools --scan --apply' -He 'בחירת עדכוני כלים'
+Add 'update packages' 2 'Inspect system packages (apt, snap, flatpak)' 'update packages [--json]' READ Linux 'Reads local apt/dpkg, snap and flatpak state; never refreshes, installs or upgrades' -Menu 'update packages' -He 'מלאי חבילות מערכת (apt, snap, flatpak)'
 Add 'tempfiles' 2 'Inspect temporary files' 'tempfiles [--details]' READ Windows -Menu 'tempfiles' -He 'בדיקת קבצים זמניים'
 Add 'tempfiles clean' 2 'Clean old temporary files' 'tempfiles clean [--dry-run] [--older-than 7d] [--system]' DESTRUCTIVE Windows 'Deletes eligible files only when explicitly requested; preview first' 'tempfiles clean --dry-run'
 Add 'terminal' 3 'Terminal adapter status' 'terminal [status|list|doctor]' READ 'Windows/Linux' -Menu 'terminal status' -He 'מצב המסוף'
-Add 'terminal open' 3 'Open a shell or explicit agent' 'terminal open [PROJECT] [--codex|--claude]' WRITE 'Windows; Linux basic GNOME support [VERIFY]' 'Opens a new terminal; agents only when explicitly requested; working directory from current directory or local project profile' -Menu 'terminal open' -He 'פתיחת מעטפת חדשה'
+Add 'terminal open' 3 'Open a shell or explicit agent' 'terminal open [PROJECT] [--codex|--claude]' WRITE 'Windows; Linux GNOME Terminal' 'Opens a new terminal; agents only when explicitly requested; working directory from current directory or local project profile' -Menu 'terminal open' -He 'פתיחת מעטפת חדשה'
 Add 'terminal workspace' 3 'Open a configured workspace' 'terminal workspace NAME' WRITE 'Windows' 'New window with named profile tabs; configuration must define NAME' 'terminal workspace demo' 'terminal workspace'
 Add 'terminal open --codex' 3 'Explicitly launch Codex in a terminal' 'terminal open [PROJECT] --codex' WRITE 'Windows/Linux [VERIFY]' 'Starts an installed AI agent using its existing permissions' -Menu 'terminal open --codex'
 Add 'terminal open --claude' 3 'Explicitly launch Claude in a terminal' 'terminal open [PROJECT] --claude' WRITE 'Windows/Linux [VERIFY]' 'Starts an installed AI agent using its existing permissions' -Menu 'terminal open --claude'
@@ -68,11 +69,28 @@ Add 'reports history' 7 'Browse saved snapshots' 'reports history' READ 'Windows
 Add 'reports compare' 7 'Compare compatible saved snapshots' 'reports compare BEFORE.json AFTER.json' READ 'Windows/Linux' 'No rescan or network; same schema/modules/privacy required' 'reports history'
 Add 'reports import' 7 'Import an explicit snapshot file' 'reports import FILE.json' WRITE 'Windows/Linux' 'Validates version/size and projects allowlisted fields; no automatic upload' 'reports history'
 foreach($mode in @('portfolio','branches')){Add "github $mode" 5 "Read-only GitHub $mode" "github $mode [--repo OWNER/REPO] [--limit 1..100] [--json]" NETWORK 'Windows/Linux' 'Paginated authenticated GET; bounded coverage; no modifications' "github $mode --limit 5" "github $mode"}
+# Hebrew labels for every entry; a missing translation fails the build instead of falling back silently.
+$he=[ordered]@{
+ 'setup machine'='בדיקה מקדימה של המחשב (קריאה בלבד)';'update apply'='עדכון הענף הראשי הפנימי';'tempfiles clean'='ניקוי קבצים זמניים ישנים'
+ 'terminal workspace'='פתיחת סביבת עבודה מוגדרת';'terminal open --codex'='הפעלת Codex במסוף (מפורשת)';'terminal open --claude'='הפעלת Claude במסוף (מפורשת)'
+ 'github repos'='סקירת מאגרי GitHub';'github pr'='סקירת בקשות משיכה ב-GitHub';'github ci'='סקירת בדיקות CI ב-GitHub';'github audit'='ביקורת מאגר GitHub';'github doctor'='בדיקת חיבור GitHub'
+ 'github portfolio'='סקירת תיק GitHub (קריאה בלבד)';'github branches'='סקירת ענפים ב-GitHub (קריאה בלבד)'
+ 'ollama status'='מצב Ollama (אופציונלי)';'codex'='הפעלת Codex (מפורשת)';'features'='עיון ביכולות הזמינות';'menu'='תפריט אינטראקטיבי ממוספר'
+ 'tools list'='גילוי כלי CLI אופציונליים';'tools search'='חיפוש לפי כלי, יכולת או מטרה';'tools details'='ייעוד הכלי, דוגמאות וחלופות'
+ 'tools toolkit'='עיון בערכת כלים מומלצת';'tools toolkits'='רשימת ערכות כלים מומלצות';'tools favorite'='שמירת כלי מועדף מקומית';'tools favorites'='עיון במועדפים'
+ 'tools find'='איתור פקודת GK לפי מטרה';'tools category'='עיון בכלים לפי קטגוריה';'tools docs'='קריאת התיעוד הרשמי';'tools launch'='הפעלת כלי מותקן מרשימה מאושרת'
+ 'tools doctor'='אבחון זמינות כלי ושיטת ההתקנה';'tools install'='תצוגה מקדימה או התקנה מפורשת של כלים נבחרים';'tools update'='מרכז העדכונים לכלים נבחרים';'discover'='כינוי למרכז הכלים'
+ 'trust'='סקירת מקורות ואזהרות אבטחה';'reports capture'='צילום תמונת מצב לשימוש חוזר';'reports save'='שמירת הדוח האחרון ללא סריקה מחדש'
+ 'reports history'='עיון בתמונות מצב שמורות';'reports compare'='השוואת תמונות מצב תואמות';'reports import'='ייבוא קובץ תמונת מצב מפורש'
+}
+foreach($entry in $catalog){if(!$entry.he -and $he.Contains($entry.command)){$entry.he=$he[$entry.command]}}
+$untranslated=@($catalog|Where-Object {!$_.he}|ForEach-Object command)
+if($untranslated.Count){throw "Missing Hebrew labels: $($untranslated -join ', ')"}
 foreach($entry in $catalog){if($entry.command -eq 'usage sessions'){$entry.syntax='usage sessions|today|week|month|models [--provider all|codex|claude] [--root PATH] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--json|--csv]';$entry.effects='All supported providers by default; computes deltas before date filtering; numeric projection only; caches sanitized report'};if($entry.command -eq 'usage doctor'){$entry.syntax='usage doctor [--provider all|codex|claude] [--root PATH]'}}
 if($Community -or (Test-Path (Join-Path $root 'COMMUNITY'))){
     foreach($c in $catalog){
-        if($c.command -eq 'update'){$c.purpose='Show release-source readiness';$c.effects='Displays approved package release URL; no network request';$c.risk='READ';$c.platform='Windows/Linux'}
-        if($c.command -eq 'update apply'){$c.purpose='Explain pinned installation';$c.effects='Package installation required; returns attention without mutation';$c.risk='READ';$c.platform='Windows/Linux'}
+        if($c.command -eq 'update'){$c.purpose='Show release-source readiness';$c.he='מקור הגרסאות המאושר';$c.effects='Displays approved package release URL; no network request';$c.risk='READ';$c.platform='Windows/Linux'}
+        if($c.command -eq 'update apply'){$c.purpose='Explain pinned installation';$c.he='הסבר התקנה מגרסה מוצמדת';$c.effects='Package installation required; returns attention without mutation';$c.risk='READ';$c.platform='Windows/Linux'}
         if($c.command -eq 'tempfiles clean'){$c.effects='Deletes eligible files only after interactive DELETE confirmation; preview first'}
     }
 }

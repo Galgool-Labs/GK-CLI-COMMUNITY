@@ -120,7 +120,7 @@ function Invoke-GkUsage([string[]]$Words){
             Say $r.status "$($r.provider) $mode | $($r.rows.Count) observed usage records | $(@($r.rows.session | Select-Object -Unique).Count) sessions"
             $group=if($mode -eq 'sessions'){'session'}elseif($mode -eq 'models'){'model'}else{'date'}
             $index=0
-            $r.rows | Group-Object $group | ForEach-Object {$index++;[pscustomobject]@{group=$(if($group -eq 'session'){"$($r.provider) session $index"}else{$_.Name});input=($_.Group.inputTokens|Measure-Object -Sum).Sum;output=($_.Group.outputTokens|Measure-Object -Sum).Sum;cacheRead=($_.Group.cacheReadTokens|Measure-Object -Sum).Sum;cacheWrite=$(if($r.provider -eq 'claude'){($_.Group.cacheWriteTokens|Measure-Object -Sum).Sum}else{'UNKNOWN'})}} | Format-Table | Out-String | Write-Host
+            $r.rows | Group-Object $group | ForEach-Object {$index++;[pscustomobject]@{group=$(if($group -eq 'session'){"$($r.provider) session $index"}else{$_.Name});input=(Get-GkIntegerSum $_.Group.inputTokens);output=(Get-GkIntegerSum $_.Group.outputTokens);cacheRead=(Get-GkIntegerSum $_.Group.cacheReadTokens);cacheWrite=$(if($r.provider -eq 'claude'){Get-GkIntegerSum $_.Group.cacheWriteTokens}else{'UNKNOWN'})}} | Format-Table | Out-String | Write-Host
             foreach($n in $r.notes){Say INFO $n}
           }
         }

@@ -44,8 +44,8 @@ Inspect physical memory
 - Syntax: `gk memory [--details]`
 - Example: `gk memory`
 - Risk: READ
-- Side effects: Read-only; no retained report
-- Compatibility: Windows
+- Side effects: Read-only; Linux reads /proc/meminfo and never reads module inventory (requires root)
+- Compatibility: Windows/Linux
 - Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
 
 ## gk processes
@@ -56,7 +56,7 @@ Show process resource use
 - Example: `gk processes`
 - Risk: READ
 - Side effects: Read-only; no retained report
-- Compatibility: Windows
+- Compatibility: Windows/Linux
 - Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
 
 ## gk setup machine
@@ -114,6 +114,17 @@ Select and preview tool updates
 - Compatibility: Windows/Linux
 - Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
 
+## gk update packages
+
+Inspect system packages (apt, snap, flatpak)
+
+- Syntax: `gk update packages [--json]`
+- Example: `gk update packages`
+- Risk: READ
+- Side effects: Reads local apt/dpkg, snap and flatpak state; never refreshes, installs or upgrades
+- Compatibility: Linux
+- Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
+
 ## gk tempfiles
 
 Inspect temporary files
@@ -155,7 +166,7 @@ Open a shell or explicit agent
 - Example: `gk terminal open`
 - Risk: WRITE
 - Side effects: Opens a new terminal; agents only when explicitly requested; working directory from current directory or local project profile
-- Compatibility: Windows; Linux basic GNOME support [VERIFY]
+- Compatibility: Windows; Linux GNOME Terminal
 - Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
 
 ## gk terminal workspace

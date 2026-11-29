@@ -3,7 +3,9 @@
 param([ValidateSet('gk','gkc')][string]$CommandName='gk',
  [string]$BinDirectory=(Join-Path $HOME '.local/bin'),
  [string]$InstallRoot=(Join-Path $HOME '.local/share/gk-cli-community/releases'),
- [ValidateSet('User','None')][string]$PathMode='User', [switch]$Preview)
+ [ValidateSet('User','None')][string]$PathMode='User', [switch]$Preview,
+ # Linux only: explicit consent for the launcher execute bit (ignored on Windows).
+ [switch]$MakeExecutable)
 $ErrorActionPreference='Stop'
 try {
  $pwsh=Get-Command pwsh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -14,7 +16,7 @@ try {
  try{$hash=([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-','')}finally{$stream.Dispose();$sha.Dispose()}
  if($hash -cne '@@INSTALLER_HASH@@'){throw 'Installer integrity failure; obtain an intact package from the trusted release channel.'}
  $options=@{Edition='Community';ExpectedSourceSHA='@@SOURCE_SHA@@';ExpectedManifestSHA='@@MANIFEST_HASH@@';CommandName=$CommandName;BinDirectory=$BinDirectory;InstallRoot=$InstallRoot;PathMode=$PathMode}
- if($PSVersionTable.PSVersion.Major -ge 7){& (Join-Path $PSScriptRoot 'install-pilot.ps1') @options -WhatIf:$Preview}
+ if($PSVersionTable.PSVersion.Major -ge 7){& (Join-Path $PSScriptRoot 'install-pilot.ps1') @options -MakeExecutable:$MakeExecutable -WhatIf:$Preview}
  else{
   $args7=@('-NoProfile','-File',(Join-Path $PSScriptRoot 'install-pilot.ps1'))
   foreach($key in $options.Keys){$args7+=('-'+$key);$args7+=$options[$key]}

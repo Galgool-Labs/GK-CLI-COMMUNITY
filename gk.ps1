@@ -16,7 +16,7 @@ function Say([string]$Status, [string]$Text) {
 
 function Get-Drives {
     # Single-letter drives of at least 1 GB (skips the Temp PSDrive and empty card-reader slots).
-    Get-PSDrive -PSProvider FileSystem | Where-Object { ($_.Name.Length -eq 1 -or -not $IsWindows) -and ($_.Used + $_.Free) -ge 1GB }
+    Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -ne 'Temp' -and ($_.Name.Length -eq 1 -or -not $IsWindows) -and ($_.Used + $_.Free) -ge 1GB }
 }
 
 function Say-Drive($d) {
@@ -29,17 +29,38 @@ function Say-Drive($d) {
 
 function Cmd-Disk { Get-Drives | ForEach-Object { Say-Drive $_ } }
 
+# Executable name only. On Linux .NET may report the full command line, which can carry arguments or secrets.
+function Get-GkProcessName($Process) {
+    if ($IsLinux) {
+        try { $comm = [IO.File]::ReadAllText("/proc/$($Process.Id)/comm").Trim(); if ($comm) { return $comm } } catch {}
+        return [IO.Path]::GetFileName(([string]$Process.ProcessName -split ' ')[0])
+    }
+    return $Process.ProcessName
+}
+
 function Cmd-Processes {
     $ps = Get-Process | Where-Object WorkingSet64
-    $os = Get-CimInstance Win32_OperatingSystem
+    $os = Get-GkOsMemory
     $used = ($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB
     Say INFO ('RAM in use: {0:N1} of {1:N1} GB' -f $used, ($os.TotalVisibleMemorySize / 1MB))
     Write-Host "`nTop 10 by memory"
-    $ps | Sort-Object WorkingSet64 -Descending | Select-Object -First 10 Id, ProcessName,
+    $ps | Sort-Object WorkingSet64 -Descending | Select-Object -First 10 Id, @{ n = 'ProcessName'; e = { Get-GkProcessName $_ } },
         @{ n = 'MemMB'; e = { [int]($_.WorkingSet64 / 1MB) } } | Format-Table -AutoSize | Out-String | Write-Host
     Write-Host 'Top 10 by CPU time (cumulative)'
-    $ps | Sort-Object CPU -Descending | Select-Object -First 10 Id, ProcessName,
+    $ps | Sort-Object CPU -Descending | Select-Object -First 10 Id, @{ n = 'ProcessName'; e = { Get-GkProcessName $_ } },
         @{ n = 'CPUsec'; e = { [int]$_.CPU } } | Format-Table -AutoSize | Out-String | Write-Host
+}
+
+# Physical memory counters in KiB, shaped like Win32_OperatingSystem on every platform.
+function Get-GkOsMemory {
+    if ($IsWindows) { return Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop }
+    if (-not $IsLinux) { throw 'physical memory counters unsupported on this platform' }
+    $values = @{}
+    foreach ($line in [IO.File]::ReadLines('/proc/meminfo')) {
+        if ($line -match '^(MemTotal|MemAvailable|SwapTotal|SwapFree):\s+(\d+) kB$') { $values[$Matches[1]] = [double]$Matches[2] }
+    }
+    if (-not $values.ContainsKey('MemTotal') -or -not $values.ContainsKey('MemAvailable')) { throw '/proc/meminfo lacks MemTotal/MemAvailable' }
+    [pscustomobject]@{ TotalVisibleMemorySize = $values.MemTotal; FreePhysicalMemory = $values.MemAvailable; SwapTotal = $values.SwapTotal; SwapFree = $values.SwapFree }
 }
 
 function Get-GkMemoryStats {
@@ -51,7 +72,7 @@ function Get-GkMemoryStats {
     $usable = [double]$OperatingSystem.TotalVisibleMemorySize * 1KB
     $available = [double]$OperatingSystem.FreePhysicalMemory * 1KB
     if ($usable -le 0 -or $available -lt 0 -or $available -gt $usable -or $InstalledBytes -lt 0) {
-        throw 'invalid physical memory counters reported by Windows'
+        throw 'invalid physical memory counters reported by the operating system'
     }
     $used = $usable - $available
     [pscustomobject]@{
@@ -65,19 +86,20 @@ function Get-GkMemoryStats {
 
 function Cmd-Memory([switch]$Details) {
     Write-Host 'GK MEMORY (read-only)'
-    Say INFO "machine: $env:COMPUTERNAME"
+    Say INFO "machine: $(Get-GkMachineName)"
 
-    try {
-        $os = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop
-    }
+    try { $os = Get-GkOsMemory }
     catch {
-        Say FAIL "Windows physical memory counters unavailable: $($_.Exception.Message)"
+        Say FAIL "physical memory counters unavailable: $($_.Exception.Message)"
         return
     }
 
     $modules = @()
-    try { $modules = @(Get-CimInstance -ClassName Win32_PhysicalMemory -ErrorAction Stop) }
-    catch { Say WARN 'DIMM inventory unavailable; installed capacity cannot be verified' }
+    # Linux DIMM inventory (SMBIOS) needs root via dmidecode; GK never elevates, so it is not read.
+    if ($IsWindows) {
+        try { $modules = @(Get-CimInstance -ClassName Win32_PhysicalMemory -ErrorAction Stop) }
+        catch { Say WARN 'DIMM inventory unavailable; installed capacity cannot be verified' }
+    }
 
     $installedBytes = [double]0
     foreach ($m in $modules) { $installedBytes += [double]$m.Capacity }
@@ -87,32 +109,35 @@ function Cmd-Memory([switch]$Details) {
     if ($null -ne $mStats.InstalledBytes) {
         Say INFO ('RAM installed : {0:N2} GiB ({1} module(s))' -f ($mStats.InstalledBytes / 1GB), $modules.Count)
     }
-    else {
+    elseif ($IsWindows) {
         Say WARN 'RAM installed : unknown (DIMM capacity not available)'
     }
-    Say INFO ('Windows usable: {0:N2} GiB' -f ($mStats.UsableBytes / 1GB))
+    else { Say INFO 'RAM installed : not read (module inventory requires root; GK never elevates)' }
+    Say INFO ('{0}: {1:N2} GiB' -f $(if ($IsWindows) { 'Windows usable' } else { 'Kernel usable ' }), ($mStats.UsableBytes / 1GB))
     Say INFO ('RAM in use   : {0:N2} GiB' -f ($mStats.UsedBytes / 1GB))
     Say INFO ('RAM available: {0:N2} GiB' -f ($mStats.AvailableBytes / 1GB))
     $severity = if ($mStats.AvailableBytes / $mStats.UsableBytes -lt 0.10) { 'WARN' } else { 'OK' }
-    Say $severity ('RAM usage    : {0:N1}% (available includes reclaimable standby memory)' -f $mStats.UsedPercent)
+    Say $severity ('RAM usage    : {0:N1}% (available includes reclaimable {1} memory)' -f $mStats.UsedPercent, $(if ($IsWindows) { 'standby' } else { 'cache' }))
+    if (-not $IsWindows -and $os.SwapTotal) { Say INFO ('Swap in use  : {0:N2} of {1:N2} GiB' -f (($os.SwapTotal - $os.SwapFree) * 1KB / 1GB), ($os.SwapTotal * 1KB / 1GB)) }
 
     if (-not $Details) { return }
     Write-Host ''
     Write-Host 'Installed memory modules (reported by BIOS/SMBIOS)'
-    if ($modules.Count -eq 0) { Say WARN 'No module inventory available' }
+    if (-not $IsWindows) { Say INFO 'Module inventory not read on this platform without root' }
+    elseif ($modules.Count -eq 0) { Say WARN 'No module inventory available' }
     foreach ($m in $modules) {
         $slot = if ($m.DeviceLocator) { $m.DeviceLocator } else { '(unknown slot)' }
         $speed = if ($m.ConfiguredClockSpeed) { $m.ConfiguredClockSpeed } else { $m.Speed }
         $speedText = if ($speed) { "$speed MHz" } else { 'speed unknown' }
         Say INFO ('{0}: {1:N2} GiB, {2}, {3}' -f $slot, ([double]$m.Capacity / 1GB), $speedText, $m.PartNumber)
     }
-    try {
+    if ($IsWindows) { try {
         $arrays = @(Get-CimInstance -ClassName Win32_PhysicalMemoryArray -ErrorAction Stop)
         $slots = [int]0
         foreach ($a in $arrays) { if ($a.MemoryDevices -gt 0) { $slots += [int]$a.MemoryDevices } }
         if ($slots -gt 0) { Say INFO "memory slots reported by BIOS: $slots (verify with hardware documentation)" }
     }
-    catch { Say INFO 'memory slot count unavailable' }
+    catch { Say INFO 'memory slot count unavailable' } }
 
     Write-Host ''
     Write-Host 'Top 5 processes by working set (shared pages may overlap; not additive)'
@@ -120,7 +145,7 @@ function Cmd-Memory([switch]$Details) {
         Get-Process -ErrorAction Stop |
             Where-Object { $_.WorkingSet64 -gt 0 } |
             Sort-Object WorkingSet64 -Descending |
-            Select-Object -First 5 Id, ProcessName, @{ n = 'WorkingSetMiB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } } |
+            Select-Object -First 5 Id, @{ n = 'ProcessName'; e = { Get-GkProcessName $_ } }, @{ n = 'WorkingSetMiB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } } |
             Format-Table -AutoSize | Out-String | Write-Host
     }
     catch { Say WARN 'process memory details unavailable' }
@@ -212,14 +237,17 @@ function Say-Tool([string]$Name, [string[]]$VersionArgs) {
 function Get-GkShimHealth {
     $commandName=Get-GkCommandName
     $cmd = Get-Command $commandName -ErrorAction SilentlyContinue
-    if (-not $cmd) { return @('FAIL', 'gk command not found on PATH; rerun install.ps1 and open a new PowerShell window') }
+    $installer = if ($IsWindows) { 'install.ps1' } else { 'install-unix.ps1' }
+    if (-not $cmd) { return @('FAIL', "$commandName command not found on PATH; rerun $installer and open a new terminal") }
     $source = $cmd.Source
     $detail = "$commandName command: $source"
     if ($source -and (Test-Path -LiteralPath (Join-Path (Split-Path $source) "$commandName.install.json"))) {
         try {
             . (Join-Path $PSScriptRoot 'modules/installation.ps1')
-            $state = Get-GkWindowsInstallState (Split-Path $source) $commandName (Get-GkEdition)
-            if ($state.Manifest -and $state.Manifest.repository -ceq $PSScriptRoot) {
+            # Unix launchers carry a GK-CLI/unix-v2 manifest; the Windows state check expects .ps1/.cmd hashes.
+            $manifest = if ($IsWindows) { (Get-GkWindowsInstallState (Split-Path $source) $commandName (Get-GkEdition)).Manifest }
+                else { Assert-GkUnixOwnership $source $PSScriptRoot $commandName }
+            if ($manifest -and $manifest.repository -ceq $PSScriptRoot) {
                 return @('OK', "$detail (verified managed launcher for this repository)")
             }
             return @('WARN', "$detail (targets a different checkout)")
@@ -758,7 +786,7 @@ function Cmd-CodexDoctor {
     Write-Host 'GK CODEX DOCTOR (read-only)'
     Write-Host ''
 
-    Say INFO "machine: $env:COMPUTERNAME"
+    Say INFO "machine: $(Get-GkMachineName)"
     Say INFO "GK-CLI root: $PSScriptRoot"
     Say INFO "GK-CLI branch/commit: $(Get-GkBranch) / $(Get-GkCommit)"
     Say INFO "cwd: $((Get-Location).Path)"
@@ -889,6 +917,7 @@ function Cmd-AiDispatch([string[]]$Rest) {
 
 function Cmd-UpdateDispatch([string[]]$Rest) {
     if ($Rest.Count -and $Rest[0] -eq 'tools') { . (Join-Path $PSScriptRoot 'modules/updates.ps1'); Invoke-GkUpdateCenter @(Get-RestAfter $Rest 1); return }
+    if ($Rest.Count -and $Rest[0] -eq 'packages') { . (Join-Path $PSScriptRoot 'modules/updates.ps1'); Invoke-GkPackageInventory @(Get-RestAfter $Rest 1); return }
     $updater = Join-Path $PSScriptRoot 'scripts\update.ps1'
     if (-not (Test-Path -LiteralPath $updater)) { Say FAIL 'GK updater script missing'; return }
     # PowerShell can pass a null/empty positional value when a subcommand has
@@ -926,8 +955,15 @@ function Invoke-Gk([string[]]$Words) {
         return $script:Worst
     }
     if (-not $IsWindows -and $Words.Count -gt 0 -and
-        ($Words[0] -in @('memory', 'processes', 'tempfiles', 'codex'))) {
-        Say WARN "$($Words[0]): Windows capability unavailable on this platform"
+        ($Words[0] -in @('tempfiles', 'codex'))) {
+        $reason = switch ($Words[0]) {
+            'tempfiles' { 'inspects and cleans Windows %TEMP% and C:\Windows\Temp; Linux temporary storage is managed by systemd-tmpfiles' }
+            'codex' { 'launches Codex in Windows Terminal; on Linux use: terminal open --codex' }
+            default { 'controls a Windows desktop component' }
+        }
+        Say 'N/A' "$($Words[0]): unsupported on $(Get-GkPlatform) ($reason). No changes made."
+        # Not performed is still attention for scripts, as before.
+        if ($script:Worst -eq 0) { $script:Worst = 2 }
         return $script:Worst
     }
     if ($Words.Count -gt 0 -and $Words[0].ToLower() -eq 'tempfiles') {

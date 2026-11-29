@@ -7,6 +7,7 @@ function Get-GkUpdateInventory {param([switch]$Online);[pscustomobject]@{tool='c
 function Get-GkToolVersion {param($Name);$script:version}
 function Invoke-FixtureUpdate {param($Arg);if($Arg -ne 'safe'){throw 'wrong argv'};$script:executed++;$script:version='1.1.0';$global:LASTEXITCODE=0}
 function Get-Process {param($Name,$ErrorAction);if($script:active){[pscustomobject]@{Id=42}}}
+function Get-GkProcessCommNames {}
 function Test-GkInteractive {$true}
 function Read-Host {param($Prompt);'UPDATE'}
 Invoke-GkUpdateCenter @('--scan','--select','claude','--apply')
