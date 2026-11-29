@@ -94,12 +94,12 @@ Explain pinned installation
 
 ## gk update self
 
-Check this edition release channel
+Preview and approve this edition update
 
-- Syntax: `gk update self check`
+- Syntax: `gk update self [check]`
 - Example: `gk update self`
-- Risk: NETWORK
-- Side effects: Read-only release metadata; no installation
+- Risk: NETWORK,WRITE
+- Side effects: Interactive preview and YES consent; redirected input checks only; official release metadata digest trust
 - Compatibility: Windows/Linux
 - Exit codes: 0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)
 

@@ -19,6 +19,21 @@ It retains previous releases and settings. Uninstall through its owned
 
 ## Explicit self-update
 
+Run `gkc update self` (or Private `gk update self`) in a terminal. It selects
+the newest same-edition, same-channel release from the official configured GitHub
+repository, pins its version and SHA-256 asset digest, previews the exact URL and
+asks for `YES` before downloading. No version, ZIP or checksum lookup is needed.
+Redirected/non-interactive calls check only. A missing metadata digest fails closed;
+manual checksum mode remains available below. Downgrades and channel switches are
+refused; rollback is a separate explicit action. The downloaded package and installed
+edition/version/source are validated before success is recorded.
+
+Trust rests on the official GitHub release channel and HTTPS. Its metadata digest
+is not independent cryptographic publisher authentication. Release queries inspect
+the latest 30 releases. No credentials are embedded; Private downloads use existing
+authenticated `gh`. Do not change packaged distribution configuration to an untrusted
+repository.
+
 `gkc update self check` checks the matching edition/channel without installing.
 Private online checks need optional authenticated `gh`; offline packages do not.
 
@@ -30,7 +45,7 @@ gkc update self rollback --apply
 ```
 
 The first command previews; the second explicitly installs. Use `gk` for Private.
-Checksums establish integrity only when obtained from a trusted independent source.
+Manual checksums must come from a source you explicitly trust.
 Rollback verifies retained payload files. Do not delete retained releases until
 the replacement is accepted. Package-manager-owned installations refuse these
 mutations: use their manager. Do not mix standalone and package-manager updates.

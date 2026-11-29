@@ -86,9 +86,26 @@ function Get-GkDistributionReleases {
         }
     })
 }
+function Assert-GkUpdateVersion([string]$Current,[string]$Target){
+    if($Current -notmatch '^\d+\.\d+\.\d+(?:-beta\.\d+)?$' -or $Target -notmatch '^\d+\.\d+\.\d+(?:-beta\.\d+)?$'){throw 'Unsupported version format; use the documented package recovery procedure.'}
+    if($Current.Contains('-beta.') -ne $Target.Contains('-beta.')){throw 'Channel switch refused. Use the explicitly reviewed package migration procedure.'}
+    if([semver]$Target -lt [semver]$Current){throw 'Downgrade refused. Use update self rollback for a retained verified release.'}
+}
+function Get-GkUpdatePlan($Context,[string]$Current,$Releases){
+    $matching=@($Releases|Where-Object {$_.edition -ceq $Context.edition -and $_.prerelease -eq $Current.Contains('-beta.') -and $_.version -match '^\d+\.\d+\.\d+(?:-beta\.\d+)?$'}|Sort-Object {[semver]$_.version} -Descending)
+    if(!$matching.Count -or [semver]$matching[0].version -le [semver]$Current){return $null}
+    $release=$matching[0];Assert-GkUpdateVersion $Current $release.version
+    $name="GK-CLI-$($Context.edition)-Standalone-$($release.version).zip"
+    $assets=@($release.assets|Where-Object name -ceq $name)
+    if($assets.Count -ne 1 -or $assets[0].digest -cnotmatch '^sha256:[a-fA-F0-9]{64}$'){throw 'Release has no unique SHA-256-bearing package. Use manual --package/--sha256 with a trusted checksum.'}
+    $expected="https://github.com/$($release.repository)/releases/download/$($release.tag)/$name"
+    if($assets[0].browser_download_url -cne $expected){throw 'Unexpected release asset destination'}
+    [pscustomobject]@{version=$release.version;sha256=$assets[0].digest.Substring(7);url=$expected;release=$release;asset=$assets[0]}
+}
 function Invoke-GkSelfUpdate([string[]]$Words){
     try{
-        $verb=if($Words.Count){$Words[0]}else{'check'}
+        $verb=if($Words.Count){$Words[0]}elseif(Test-GkInteractive){'interactive'}else{'check'}
+        $pinned=$null
         $options=@{};$apply=$false
         for($i=1;$i -lt $Words.Count;$i++){
             if($Words[$i] -eq '--apply'){$apply=$true;continue}
@@ -102,13 +119,23 @@ function Invoke-GkSelfUpdate([string[]]$Words){
         }
         $context=Get-GkDistributionContext
         if($context.manager -ne 'standalone'){Say WARN "Owned by $($context.manager). Use that package manager for updates, rollback and uninstall; GK will not replace its files.";return}
+        if($verb -eq 'interactive'){
+            if(!(Test-GkInteractive)){throw 'Interactive update requires a terminal. Use check or explicit manual install mode.'}
+            $current=(Get-Content "$script:GkRoot/VERSION" -Raw).Trim()
+            $pinned=Get-GkUpdatePlan $context $current @(Get-GkDistributionReleases)
+            if(!$pinned){Say OK 'No newer release in this edition/channel.';return}
+            Say INFO "PREVIEW $($context.edition) $current -> $($pinned.version); command=$($context.commandName); source=$($pinned.url); SHA256=$($pinned.sha256). Settings and previous release retained."
+            Say INFO 'Trust: official GitHub release metadata and its asset digest, not independent cryptographic publisher authentication.'
+            if((Read-Host 'Download and install this exact package? Type YES') -cne 'YES'){Say SKIP 'Update cancelled; nothing downloaded or installed.';return}
+            $options=@{'--version'=$pinned.version;'--sha256'=$pinned.sha256};$verb='install';$apply=$true
+        }
         if($verb -eq 'check'){
             $current=(Get-Content "$script:GkRoot/VERSION" -Raw).Trim()
             $beta=$current.Contains('-beta.')
             $available=@(Get-GkDistributionReleases|Where-Object {$_.prerelease -eq $beta}|Sort-Object {[semver]$_.version} -Descending)
             if(!$available.Count){Say UNKNOWN 'No matching release channel returned';return}
             $latest=$available[0];Say INFO "Edition: $($context.edition); installed: $current; available: $($latest.version); source: $($latest.url)"
-            Say INFO 'Install is explicit: update self install --version VERSION --sha256 TRUSTED_ZIP_HASH --apply. Offline: --package ZIP instead of --version.';return
+            Say INFO 'Run update self in an interactive terminal to preview and approve the latest same-channel update. Manual: update self install --package ZIP --sha256 TRUSTED_ZIP_HASH --apply.';return
         }
         if($verb -notin @('install','rollback')){throw 'Use update self check|install|history|rollback'}
         if($verb -eq 'install' -and (!$options['--sha256'] -or $options['--sha256'] -notmatch '^[A-Fa-f0-9]{64}$' -or ([bool]$options['--package'] -eq [bool]$options['--version']))){throw 'Select exactly one --package or --version and supply the separately trusted ZIP --sha256'}
@@ -135,7 +162,7 @@ function Invoke-GkSelfUpdate([string[]]$Words){
             [void][IO.Directory]::CreateDirectory($temp)
             $archive=$options['--package']
             if(!$archive){
-                $release=@(Get-GkDistributionReleases|Where-Object version -ceq $options['--version'])|Select-Object -First 1
+                $release=if($pinned){$pinned.release}else{@(Get-GkDistributionReleases|Where-Object version -ceq $options['--version'])|Select-Object -First 1}
                 if(!$release){throw 'Selected version unavailable from this edition release source'}
                 $assetName="GK-CLI-$($context.edition)-Standalone-$($release.version).zip"
                 $asset=@($release.assets|Where-Object name -ceq $assetName)|Select-Object -First 1
@@ -156,11 +183,15 @@ function Invoke-GkSelfUpdate([string[]]$Words){
             if(!$manifest.editions.($context.edition) -or $manifest.schemaVersion -ne 1){throw 'Package edition/schema mismatch'}
             if($manifest.sourceCommit -notmatch '^[a-f0-9]{40}$' -or $manifest.version -notmatch '^\d+\.\d+\.\d+(?:-beta\.\d+)?$'){throw 'Invalid package source/version'}
             if($options['--version'] -and $manifest.version -cne $options['--version']){throw 'Package version mismatch'}
+            Assert-GkUpdateVersion $context.manifest.version $manifest.version
             $entry=@{operation='install';fromVersion=$context.manifest.version;fromRepository=$context.repository;toVersion=$manifest.version;toRepository=(Join-Path (Split-Path $context.repository) $manifest.sourceCommit.Substring(0,12));sha256=$options['--sha256'];edition=$context.edition}
             try{
                 $args=@('-CommandName',$context.commandName,'-BinDirectory',$context.bin,'-InstallRoot',(Split-Path $context.repository),'-PathMode','None')
                 if($IsLinux){$args+='-MakeExecutable'}
                 Invoke-GkDistributionRuntime "$package/INSTALL.ps1" $args
+                $installed=Get-Content (Join-Path $context.bin "$($context.commandName).install.json") -Raw|ConvertFrom-Json
+                if($installed.version -cne $manifest.version -or $installed.edition -cne $context.edition -or $installed.repository -cne $entry.toRepository){throw 'Installed version/edition/source validation failed'}
+                Invoke-GkDistributionRuntime (Join-Path $installed.repository 'gk.ps1') @('help')
                 $entry.status='OK';Add-GkDistributionHistory $entry
                 Say OK "Installed $($manifest.version); previous release retained. Open a new terminal."
             }catch{

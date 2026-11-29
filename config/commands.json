@@ -106,17 +106,16 @@
   {
     "command": "update self",
     "group": 3,
-    "purpose": "Check this edition release channel",
+    "purpose": "Preview and approve this edition update",
     "he": "בדיקת עדכוני מהדורה",
-    "syntax": "update self check",
-    "risk": "NETWORK",
+    "syntax": "update self [check]",
+    "risk": "NETWORK,WRITE",
     "platform": "Windows/Linux",
-    "effects": "Read-only release metadata; no installation",
+    "effects": "Interactive preview and YES consent; redirected input checks only; official release metadata digest trust",
     "example": "update self",
     "menu": [
       "update",
-      "self",
-      "check"
+      "self"
     ],
     "exit": "0 success; 1 failure; 2 attention/unknown; 64 usage (legacy tools may vary)"
   },

@@ -15,7 +15,7 @@ Add 'processes' 1 'Show process resource use' 'processes' -Platform 'Windows/Lin
 Add 'setup machine' 1 'Read-only machine preflight' 'setup machine'
 Add 'update' 2 'Check repository release state' 'update [check]' NETWORK Windows 'Contacts configured Git origin; no installation' -Menu 'update' -He 'בדיקת גרסת התוכנה'
 Add 'update apply' 2 'Update clean internal main' 'update apply' 'NETWORK,WRITE' Windows 'Explicit fast-forward only; release candidates use pinned reinstall'
-Add 'update self' 2 'Check this edition release channel' 'update self check' NETWORK 'Windows/Linux' 'Read-only release metadata; no installation' -Menu 'update self check' -He 'בדיקת עדכוני מהדורה'
+Add 'update self' 2 'Preview and approve this edition update' 'update self [check]' 'NETWORK,WRITE' 'Windows/Linux' 'Interactive preview and YES consent; redirected input checks only; official release metadata digest trust' -Menu 'update self' -He 'בדיקת עדכוני מהדורה'
 Add 'update self install' 2 'Install a verified edition package' 'update self install --package ZIP --sha256 HASH [--apply]' WRITE 'Windows/Linux' 'Preview unless --apply; verifies hash and retains previous release; refuses package-manager ownership' 'update self install --package PACKAGE.zip --sha256 TRUSTED_SHA256' -He 'התקנת חבילת מהדורה מאומתת'
 Add 'update self history' 2 'Show package update history' 'update self history' READ 'Windows/Linux' 'Reads edition-local version history' -Menu 'update self history' -He 'היסטוריית עדכונים'
 Add 'update self rollback' 2 'Restore retained verified release' 'update self rollback [--apply]' WRITE 'Windows/Linux' 'Preview unless --apply; verifies retained payload' 'update self rollback' -He 'שחזור גרסה קודמת'
