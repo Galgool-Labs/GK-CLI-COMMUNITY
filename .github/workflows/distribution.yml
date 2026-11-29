@@ -49,6 +49,18 @@ jobs:
           sudo dpkg -i "$RUNNER_TEMP"/distribution/*.deb
           sudo dpkg -r gk-cli-community
           test ! -e /usr/bin/gkc
+      - name: Rebuild and install unsigned PPA source candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/ppa-rebuild"
+          cd "$RUNNER_TEMP/ppa-rebuild"
+          dpkg-source -x "$RUNNER_TEMP"/distribution/*.dsc source
+          cd source
+          dpkg-buildpackage -b -us -uc
+          sudo dpkg -i ../*.deb
+          gkc version | grep -F '0.4.0-beta.7'
+          sudo dpkg -r gk-cli-community
       - name: User-local Linux package regression
         shell: pwsh
         run: |

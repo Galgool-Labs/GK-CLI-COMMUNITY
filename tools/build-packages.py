@@ -25,6 +25,9 @@ def verify_payload(payload):
         rel = pathlib.PurePosixPath(item['path'])
         if rel.is_absolute() or '..' in rel.parts or '\\' in str(rel):
             raise ValueError('Unsafe payload hash path')
+        target=payload/rel
+        if target.is_symlink() or not target.resolve().is_relative_to(payload.resolve()):
+            raise ValueError('Linked payload refused')
         if sha(payload / rel) != item['sha256'].upper():
             raise ValueError('Payload hash mismatch: ' + str(rel))
     return data
@@ -69,6 +72,15 @@ def build(args):
         raise ValueError('Standalone payload mismatch')
     sums = verify_payload(payload)
     if sums['version'] != version: raise ValueError('Version mismatch')
+    # All wrapper formats must contain the exact same reviewed payload, not merely
+    # a different self-consistent tree bearing the same version/receipt.
+    with zipfile.ZipFile(package / inner['archive']) as archive:
+        names=archive.namelist()
+        expected={item['path'] for item in sums['files']}|{'SHA256SUMS.json'}
+        if set(names)!=expected or len(names)!=len(expected):raise ValueError('Payload/archive inventory differs')
+        for name in names:
+            if hashlib.sha256(archive.read(name)).hexdigest().upper()!=sha(payload/name):
+                raise ValueError('Payload/archive bytes differ: '+name)
     out = args.output.resolve(); out.mkdir(parents=True, exist_ok=False)
     debversion = version.replace('-beta.', '~beta.') + '-1'
     files = []
@@ -115,7 +127,10 @@ def build(args):
         identity='PackageIdentifier: GalgoolLabs.GKCLICommunity\nPackageVersion: '+version+'\n'
         (winget/'GalgoolLabs.GKCLICommunity.yaml').write_text(identity+'DefaultLocale: en-US\nManifestType: version\nManifestVersion: 1.12.0\n')
         (winget/'GalgoolLabs.GKCLICommunity.locale.en-US.yaml').write_text(identity+'PackageLocale: en-US\nPublisher: Galgool Labs\nPackageName: GK-CLI Community\nLicense: Apache-2.0\nLicenseUrl: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/blob/main/LICENSE\nShortDescription: Local-first developer and CLI toolbox\nManifestType: defaultLocale\nManifestVersion: 1.12.0\n')
-        (winget/'GalgoolLabs.GKCLICommunity.installer.yaml').write_text(identity+'InstallerType: nullsoft\nScope: user\nUpgradeBehavior: install\nInstallerSwitches:\n  Silent: /S /ManagedBy=winget\n  SilentWithProgress: /S /ManagedBy=winget\n  Custom: /CommandName=gkc\nDependencies:\n  PackageDependencies:\n    - PackageIdentifier: Microsoft.PowerShell\n      MinimumVersion: 7.0.0\nInstallers:\n  - Architecture: x64\n    InstallerUrl: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases/download/v'+version+'/'+exe.name+'\n    InstallerSha256: '+sha(exe)+'\nManifestType: installer\nManifestVersion: 1.12.0\n')
+        (winget/'GalgoolLabs.GKCLICommunity.installer.yaml').write_text(identity+'InstallerType: nullsoft\nScope: user\nUpgradeBehavior: install\nInstallerSwitches:\n  Silent: /S\n  SilentWithProgress: /S\n  Custom: /CommandName=gkc /ManagedBy=winget\nDependencies:\n  PackageDependencies:\n    - PackageIdentifier: Microsoft.PowerShell\n      MinimumVersion: 7.0.0\nInstallers:\n  - Architecture: x64\n    InstallerUrl: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases/download/v'+version+'/'+exe.name+'\n    InstallerSha256: '+sha(exe)+'\nManifestType: installer\nManifestVersion: 1.12.0\n')
+        for path in winget.glob('*.yaml'):
+            kind='installer' if path.name.endswith('.installer.yaml') else 'defaultLocale' if '.locale.' in path.name else 'version'
+            text=path.read_text();path.write_text('# yaml-language-server: $schema=https://aka.ms/winget-manifest.'+kind+'.1.12.0.schema.json\n'+text)
     assets=[p for p in sorted(out.iterdir()) if p.is_file()]
     (out/'SHA256SUMS').write_text(''.join(sha(p)+'  '+p.name+'\n' for p in assets))
     (out/'distribution-receipt.json').write_text(json.dumps({'schemaVersion':1,'edition':'Community','version':version,'sourceCommit':commit,'artifacts':[{'path':p.name,'sha256':sha(p)} for p in assets],'publicationApproved':False},indent=2))

@@ -7,6 +7,7 @@ param([ValidateSet('Install','Uninstall')][string]$Action,
  [string]$BinDirectory,[ValidateSet('User','None')][string]$PathMode)
 $ErrorActionPreference='Stop';$lock=$null
 function Assert-Path([string]$Path){
+ if(![IO.Path]::IsPathFullyQualified($Path) -or $Path -match '[\x00-\x1f]'){throw 'Use absolute paths without control characters'}
  $p=[IO.Path]::GetFullPath($Path)
  while($p){if((Test-Path -LiteralPath $p) -and (Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Linked installation paths refused'};$p=Split-Path $p}
 }
