@@ -11,7 +11,9 @@ function Run($File,$Arguments){
  $s=[Diagnostics.ProcessStartInfo]::new($File);$s.UseShellExecute=$false
  foreach($a in $Arguments){if($a.Contains('"')){throw 'Invalid Windows path'}}
  # NSIS documents /D and _? as unquoted trailing parameters, including spaces.
- $s.Arguments=(@($Arguments|Select-Object -SkipLast 1|ForEach-Object{'"'+$_+'"'}) -join ' ')+' '+$Arguments[-1]
+ $s.Arguments=(@($Arguments|Select-Object -SkipLast 1|ForEach-Object{
+  if($_ -match '^([^=]+=)(.*\s.*)$'){$Matches[1]+'"'+$Matches[2]+'"'}else{$_}
+ }) -join ' ')+' '+$Arguments[-1]
  $p=[Diagnostics.Process]::Start($s)
  if(!$p.WaitForExit(120000)){$p.Kill($true);throw 'Installer timed out'}
  $code=$p.ExitCode;$p.Dispose();return $code

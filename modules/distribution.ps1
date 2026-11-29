@@ -112,7 +112,12 @@ function Invoke-GkSelfUpdate([string[]]$Words){
         }
         if($verb -notin @('install','rollback')){throw 'Use update self check|install|history|rollback'}
         if($verb -eq 'install' -and (!$options['--sha256'] -or $options['--sha256'] -notmatch '^[A-Fa-f0-9]{64}$' -or ([bool]$options['--package'] -eq [bool]$options['--version']))){throw 'Select exactly one --package or --version and supply the separately trusted ZIP --sha256'}
-        if(!$apply){Say INFO "PREVIEW $verb; edition=$($context.edition); command=$($context.commandName); manager=standalone. Retained releases and settings preserved. Add --apply to consent.";return}
+        if(!$apply){
+            if($options['--package'] -and (Get-FileHash -LiteralPath $options['--package']).Hash -ine $options['--sha256']){throw 'Package SHA-256 differs from the trusted value; preview refused'}
+            $source=if($options['--package']){[IO.Path]::GetFullPath($options['--package'])}elseif($options['--version']){'edition release channel, version '+$options['--version']}else{'retained verified previous release'}
+            Say INFO "PREVIEW $verb; edition=$($context.edition); command=$($context.commandName); source=$source; expectedSHA256=$($options['--sha256']); launcherDirectory=$($context.bin). Retained releases and settings preserved. Add --apply to consent."
+            return
+        }
         $lockPath=Join-Path $context.bin ('.'+$context.commandName+'-distribution.lock');Assert-GkInstallPath $lockPath
         $lock=[IO.File]::Open($lockPath,'OpenOrCreate','ReadWrite','None')
         $temp=Join-Path ([IO.Path]::GetTempPath()) ('gk-update-'+[guid]::NewGuid().ToString('N'))
