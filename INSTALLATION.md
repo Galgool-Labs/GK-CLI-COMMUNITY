@@ -1,12 +1,12 @@
 # Windows installation and recovery
 
-This beta requires Windows and PowerShell 7. No Git, GitHub CLI/account, WinGet,
+This beta supports Windows and Ubuntu 22.04 x64 with PowerShell 7. No Git, GitHub CLI/account, WinGet,
 NAS, Claude or Codex is required. Nothing is downloaded by the installer.
 
-1. Obtain `GK-CLI-Community-Standalone-0.4.0-beta.5.zip` and the SHA256SUMS value
+1. Obtain `GK-CLI-Community-Standalone-0.4.0-beta.8.zip` and the SHA256SUMS value
    through the trusted release channel. Canonical release channel: https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases . Assets become downloadable after publication approval. A USB copy works too.
 2. Before executing anything, use PowerShell to compute the ZIP hash:
-   `Get-FileHash .\GK-CLI-Community-Standalone-0.4.0-beta.5.zip -Algorithm SHA256`.
+   `Get-FileHash .\GK-CLI-Community-Standalone-0.4.0-beta.8.zip -Algorithm SHA256`.
    Compare all characters with the separately trusted value. A checksum received
    with a malicious package cannot establish publisher authenticity.
 3. Right-click ZIP > Extract All. Open PowerShell in the extracted folder.

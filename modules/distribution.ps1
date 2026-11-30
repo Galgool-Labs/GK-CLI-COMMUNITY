@@ -78,7 +78,12 @@ function Get-GkDistributionReleases {
         $json=Invoke-GkReadOnlyTool 'gh' @('api',"repos/$($channel.repository)/releases?per_page=30")
         if(!$json){throw 'Private online checks require optional authenticated gh. Offline --package updates remain available.'}
         $releases=@($json|ConvertFrom-Json)
-    }else{$releases=@(Invoke-RestMethod "https://api.github.com/repos/$($channel.repository)/releases?per_page=30" -Headers @{'User-Agent'='GK-CLI'} -TimeoutSec 20)}
+    }else{
+        # Invoke-RestMethod emits JSON arrays as one pipeline object. Assign first,
+        # then enumerate the response; @(<command>) otherwise nests the array.
+        $response=Invoke-RestMethod "https://api.github.com/repos/$($channel.repository)/releases?per_page=30" -Headers @{'User-Agent'='GK-CLI'} -TimeoutSec 20
+        $releases=@($response)
+    }
     @($releases|Where-Object {!$_.draft -and $_.tag_name.StartsWith($channel.tagPrefix)}|ForEach-Object{
         $v=$_.tag_name.Substring($channel.tagPrefix.Length)
         if($v -match '^\d+\.\d+\.\d+(?:-beta\.\d+)?$'){

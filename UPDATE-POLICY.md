@@ -1,6 +1,6 @@
 # Update policy 
 
-0.4.0-beta.5 is a pre-1.0 Windows beta, not a stability promise. Each published
+0.4.0-beta.8 is a pre-1.0 Windows/Ubuntu beta, not a stability promise. Each published
 version must identify immutable source and asset hashes. Changed artifact bytes
 require a new prerelease version; never replace an existing published ZIP silently.
 

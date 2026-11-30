@@ -4,7 +4,7 @@
 
 Discover useful CLI tools, learn the next command and handle everyday developer tasks from one lightweight terminal menu. Free, local-first, Apache-2.0. No AI is needed for ordinary navigation.
 
-**0.4.0-beta.7 — Windows and Ubuntu 22.04 x64 beta candidate.** Published by Galgool Labs. Publication is subject to final candidate acceptance and owner approval; this candidate does not announce an already published download.
+**0.4.0-beta.8 — Windows and Ubuntu 22.04 x64 beta candidate.** Published by Galgool Labs. Publication is subject to final candidate acceptance and owner approval; this candidate does not announce an already published download.
 
 ## Download, install, use
 
