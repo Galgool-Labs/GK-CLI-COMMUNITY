@@ -17,7 +17,7 @@ while offset<len(data):
     header=data[offset:offset+60];size=int(header[48:58]);name=header[:16].decode().strip().rstrip('/')
     members[name]=data[offset+60:offset+60+size];offset+=60+size+size%2
 with tarfile.open(fileobj=io.BytesIO(members['control.tar.gz'])) as archive:
-    control=archive.extractfile('control').read().decode().replace('0.4.0~beta.7-1','0.4.0~beta.6-1')
+    control=archive.extractfile('control').read().decode().replace('0.4.0~beta.8-1','0.4.0~beta.6-1')
 files=[]
 with tarfile.open(fileobj=io.BytesIO(members['data.tar.gz'])) as archive:
     for entry in archive:

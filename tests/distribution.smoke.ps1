@@ -8,17 +8,30 @@ $checks=0
 function Check($Name,$Ok){if(!$Ok){throw "FAIL $Name"};$script:checks++;Write-Host "PASS $Name"}
 function Reject($Name,$Action){$blocked=$false;try{& $Action *> $null}catch{$blocked=$true};Check $Name $blocked}
 try{
+ # Actual GitHub releases JSON shape and Invoke-RestMethod non-enumerated emission.
+ # Mock transport, not Get-GkDistributionReleases: beta.7 failed at this boundary.
+ & {
+  $script:GkRoot=$root
+  function Get-GkEdition {'Community'}
+  function Invoke-RestMethod {Write-Output -NoEnumerate $script:apiResponse}
+  $script:apiResponse=ConvertFrom-Json '[{"tag_name":"v0.4.0-beta.9","draft":false,"prerelease":true,"html_url":"https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases/tag/v0.4.0-beta.9","assets":[]},{"tag_name":"v0.4.0-beta.7","draft":false,"prerelease":true,"html_url":"https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases/tag/v0.4.0-beta.7","assets":[]}]' -NoEnumerate
+  $found=@(Get-GkDistributionReleases)
+  Check 'HTTP array yields both published releases' ($found.Count -eq 2 -and $found[0].version -ceq '0.4.0-beta.9')
+  $script:apiResponse=@($script:apiResponse[0]);Check 'HTTP singleton array yields one release' (@(Get-GkDistributionReleases).Count -eq 1)
+  $script:apiResponse[0].draft=$true;Check 'HTTP draft excluded' (@(Get-GkDistributionReleases).Count -eq 0)
+  $script:apiResponse=@();Check 'HTTP empty array handled' (@(Get-GkDistributionReleases).Count -eq 0)
+ }
  Assert-GkUpdateVersion '0.4.0-beta.6' '0.4.0-beta.7'
  Check 'same channel upgrade allowed' $true
  Reject 'downgrade blocked' {Assert-GkUpdateVersion '0.4.0-beta.7' '0.4.0-beta.6'}
  Reject 'channel switch blocked' {Assert-GkUpdateVersion '0.4.0-beta.7' '0.4.0'}
  Reject 'invalid version blocked' {Assert-GkUpdateVersion '0.4.0-beta.7' 'bad'}
  $ctx=@{edition='Community'}
- $asset=[pscustomobject]@{name='GK-CLI-Community-Standalone-0.4.0-beta.8.zip';digest=('sha256:'+('a'*64));browser_download_url='https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases/download/v0.4.0-beta.8/GK-CLI-Community-Standalone-0.4.0-beta.8.zip'}
- $release=[pscustomobject]@{edition='Community';version='0.4.0-beta.8';prerelease=$true;repository='Galgool-Labs/GK-CLI-COMMUNITY';tag='v0.4.0-beta.8';assets=@($asset)}
+ $asset=[pscustomobject]@{name='GK-CLI-Community-Standalone-0.4.0-beta.9.zip';digest=('sha256:'+('a'*64));browser_download_url='https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases/download/v0.4.0-beta.9/GK-CLI-Community-Standalone-0.4.0-beta.9.zip'}
+ $release=[pscustomobject]@{edition='Community';version='0.4.0-beta.9';prerelease=$true;repository='Galgool-Labs/GK-CLI-COMMUNITY';tag='v0.4.0-beta.9';assets=@($asset)}
  $plan=Get-GkUpdatePlan $ctx '0.4.0-beta.7' @($release)
- Check 'metadata pins version and digest' ($plan.version -ceq '0.4.0-beta.8' -and $plan.sha256 -ceq ('a'*64))
- Check 'no downgrade offered' ($null -eq (Get-GkUpdatePlan $ctx '0.4.0-beta.9' @($release)))
+ Check 'metadata pins version and digest' ($plan.version -ceq '0.4.0-beta.9' -and $plan.sha256 -ceq ('a'*64))
+ Check 'no downgrade offered' ($null -eq (Get-GkUpdatePlan $ctx '0.4.0-beta.10' @($release)))
  $release.edition='Private';Check 'other edition excluded' ($null -eq (Get-GkUpdatePlan $ctx '0.4.0-beta.7' @($release)));$release.edition='Community'
  $asset.digest=$null;Reject 'missing digest blocked' {Get-GkUpdatePlan $ctx '0.4.0-beta.7' @($release)}
  $asset.digest='sha256:bad';Reject 'malformed digest blocked' {Get-GkUpdatePlan $ctx '0.4.0-beta.7' @($release)};$asset.digest='sha256:'+('a'*64)
@@ -52,7 +65,7 @@ try{
  $script:testManager='standalone';$script:interactive=$false
  Invoke-GkSelfUpdate @()
  Check 'redirected bare invocation never prompts' ($script:prompts -eq 0 -and $script:queries -eq 1 -and $script:Worst -eq 0)
- $script:interactive=$true;$asset.browser_download_url='https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases/download/v0.4.0-beta.8/GK-CLI-Community-Standalone-0.4.0-beta.8.zip'
+ $script:interactive=$true;$asset.browser_download_url='https://github.com/Galgool-Labs/GK-CLI-COMMUNITY/releases/download/v0.4.0-beta.9/GK-CLI-Community-Standalone-0.4.0-beta.9.zip'
  Invoke-GkSelfUpdate @()
  Check 'cancellation needs one consent and no mutation' ($script:prompts -eq 1 -and $script:Worst -eq 0 -and !(Test-Path (Join-Path $fixture '.gkc-distribution.lock')))
  $script:testManager='apt';$priorQueries=$script:queries
