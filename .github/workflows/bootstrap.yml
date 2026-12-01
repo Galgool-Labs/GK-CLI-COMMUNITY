@@ -1,0 +1,48 @@
+name: Public bootstrap acceptance
+on:
+  pull_request:
+    paths:
+      - 'bootstrap.ps1'
+      - 'bootstrap.sh'
+      - '.github/workflows/bootstrap.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    if: github.repository == 'Galgool-Labs/GK-CLI-COMMUNITY'
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Published beta.8 download, integrity and isolated install
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP 'bootstrap-acceptance'
+          $bin=Join-Path $root 'bin'
+          ./bootstrap.ps1 -BinDirectory $bin -InstallRoot "$root/releases" -PathMode None
+          $m=Get-Content "$bin/gkc.install.json" -Raw|ConvertFrom-Json
+          if($m.version -ne '0.4.0-beta.8' -or $m.manager -ne 'standalone'){throw 'Wrong receipt'}
+          if($IsWindows){& "$bin/gkc.ps1" version}else{& "$bin/gkc" version}
+          if($LASTEXITCODE){throw 'Installed command failed'}
+          function Invoke-WebRequest {param($Uri,$OutFile) [IO.File]::WriteAllText($OutFile,'tampered')}
+          $rejected=$false
+          try{./bootstrap.ps1 -BinDirectory "$root/bad-bin" -InstallRoot "$root/bad-releases" -PathMode None}catch{
+            if($_ -notmatch 'integrity failure'){throw};$rejected=$true
+          }
+          if(!$rejected -or (Test-Path "$root/bad-bin")){throw 'Tamper gate failed'}
+      - name: Linux CURL route
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh -n bootstrap.sh
+          sh bootstrap.sh -BinDirectory "$RUNNER_TEMP/curl-bin" -InstallRoot "$RUNNER_TEMP/curl-releases" -PathMode None
+          "$RUNNER_TEMP/curl-bin/gkc" version | grep -F '0.4.0-beta.8'
