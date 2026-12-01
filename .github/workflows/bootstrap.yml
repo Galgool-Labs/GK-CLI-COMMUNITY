@@ -29,7 +29,9 @@ jobs:
           $bin=Join-Path $root 'bin'
           ./bootstrap.ps1 -BinDirectory $bin -InstallRoot "$root/releases" -PathMode None
           $m=Get-Content "$bin/gkc.install.json" -Raw|ConvertFrom-Json
-          if($m.version -ne '0.4.0-beta.8' -or $m.manager -ne 'standalone'){throw 'Wrong receipt'}
+          if($m.version -ne '0.4.0-beta.8' -or $m.edition -ne 'Community'){throw 'Wrong receipt'}
+          if($IsWindows -and $m.manager -ne 'standalone'){throw 'Wrong Windows manager'}
+          if($IsLinux -and $m.owner -ne 'GK-CLI/unix-v2'){throw 'Wrong Unix owner'}
           if($IsWindows){& "$bin/gkc.ps1" version}else{& "$bin/gkc" version}
           if($LASTEXITCODE){throw 'Installed command failed'}
           function Invoke-WebRequest {param($Uri,$OutFile) [IO.File]::WriteAllText($OutFile,'tampered')}
